@@ -1,0 +1,191 @@
+@model AssignmentIndexViewModel
+@{
+    ViewData["Title"] = "Ticket Assignments";
+    ViewData["Breadcrumbs"] = new[]
+    {
+        new BreadcrumbItem("Ticket Assignments", IsActive: true)
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Ticket Assignments</h1>
+        <p class="page-subtitle">Dispatch unassigned tickets and balance workloads across active IT technicians.</p>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Unassigned Tickets</div>
+                <div class="kpi-value">@Model.UnassignedCount</div>
+            </div>
+            <div class="kpi-icon" style="background-color: #FEF2F2; color: #DC2626;">
+                <i class="bi bi-person-dash"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Assigned Tickets</div>
+                <div class="kpi-value">@Model.AssignedCount</div>
+            </div>
+            <div class="kpi-icon" style="background-color: #EFF6FF; color: #2563EB;">
+                <i class="bi bi-person-check"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Active Technicians</div>
+                <div class="kpi-value">@Model.ActiveTechniciansCount</div>
+            </div>
+            <div class="kpi-icon" style="background-color: #ECFDF5; color: #059669;">
+                <i class="bi bi-people"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">In Progress Tickets</div>
+                <div class="kpi-value">@Model.InProgressCount</div>
+            </div>
+            <div class="kpi-icon" style="background-color: #FFF7ED; color: #EA580C;">
+                <i class="bi bi-gear-wide-connected"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-lg-3 col-md-6">
+            <label class="form-label">Search</label>
+            <input type="text" name="search" value="@Model.Search" class="form-control" placeholder="Ticket ID, subject, or technician..." />
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <label class="form-label">Queue</label>
+            <select name="assignmentState" class="form-select">
+                <option value="">All Tickets</option>
+                <option value="unassigned" selected="@(Model.AssignmentState == "unassigned")">Unassigned Only</option>
+                <option value="assigned" selected="@(Model.AssignmentState == "assigned")">Assigned Only</option>
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <label class="form-label">Category</label>
+            <select name="categoryId" class="form-select">
+                <option value="">All Categories</option>
+                @foreach (var cat in Model.Categories)
+                {
+                    <option value="@cat.Id" selected="@(Model.CategoryId == cat.Id)">@cat.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            <label class="form-label">Priority</label>
+            <select name="priority" class="form-select">
+                <option value="">All Priorities</option>
+                @foreach (var p in Enum.GetValues<TicketPriority>())
+                {
+                    <option value="@p" selected="@(Model.Priority == p)">@p</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-3 col-md-8 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-funnel"></i> Filter
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="surface-card">
+    @if (!Model.Tickets.Items.Any())
+    {
+        <partial name="_EmptyState" model='new EmptyStateViewModel {
+            Icon = "bi-person-check",
+            Title = "No Tickets Matching Assignment Filter",
+            Description = "All tickets in this queue have been processed or none match the selected filters."
+        }' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table-modern">
+                <thead>
+                    <tr>
+                        <th>Ticket ID</th>
+                        <th>Subject</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Assigned Technician</th>
+                        <th>Assigned Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ticket in Model.Tickets.Items)
+                    {
+                        <tr>
+                            <td><span class="ticket-id-pill">@ticket.FormattedId</span></td>
+                            <td class="fw-semibold">@ticket.Subject</td>
+                            <td>@(ticket.Category?.Name ?? "—")</td>
+                            <td><partial name="_PriorityBadge" model="ticket.Priority" /></td>
+                            <td>
+                                @if (ticket.AssignedTo != null)
+                                {
+                                    <span>@ticket.AssignedTo.FullName</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted-custom fst-italic">Unassigned</span>
+                                }
+                            </td>
+                            <td class="text-muted-custom">@(ticket.AssignedAt?.ToString("MMM dd, yyyy") ?? "—")</td>
+                            <td><partial name="_StatusBadge" model="ticket.Status" /></td>
+                            <td class="text-end">
+                                <div class="d-inline-flex align-items-center gap-1">
+                                    <a asp-controller="Tickets" asp-action="Details" asp-route-id="@ticket.Id" class="btn btn-outline-secondary btn-sm">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                    @if (ticket.Status != TicketStatus.Closed)
+                                    {
+                                        <a asp-action="Assign" asp-route-id="@ticket.Id" class="btn @(ticket.AssignedToId == null ? "btn-primary" : "btn-outline-secondary") btn-sm">
+                                            <i class="bi bi-person-check"></i> @(ticket.AssignedToId == null ? "Assign" : "Reassign")
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="surface-card-footer">
+            <partial name="_Pagination" model='new PaginationViewModel {
+                PageNumber = Model.Tickets.PageNumber,
+                TotalPages = Model.Tickets.TotalPages,
+                TotalCount = Model.Tickets.TotalCount,
+                StartItem = Model.Tickets.StartItem,
+                EndItem = Model.Tickets.EndItem,
+                ActionName = "Index",
+                RouteValues = new Dictionary<string, string?> {
+                    ["search"] = Model.Search,
+                    ["assignmentState"] = Model.AssignmentState,
+                    ["categoryId"] = Model.CategoryId?.ToString(),
+                    ["priority"] = Model.Priority?.ToString(),
+                    ["status"] = Model.Status?.ToString()
+                }
+            }' />
+        </div>
+    }
+</div>
+

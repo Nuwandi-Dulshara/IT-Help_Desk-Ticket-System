@@ -1,0 +1,204 @@
+@model UserManagementIndexViewModel
+@{
+    ViewData["Title"] = "User Management";
+    ViewData["Breadcrumbs"] = new[]
+    {
+        new BreadcrumbItem("User Management", IsActive: true)
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">User Management</h1>
+        <p class="page-subtitle">Manage user accounts, organizational departments, role assignments, and access status.</p>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-lg-4 col-md-6">
+            <label class="form-label">Search Users</label>
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search text-muted-custom"></i></span>
+                <input type="text" name="search" value="@Model.Search" class="form-control border-start-0" placeholder="ID, name, email, or department..." />
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <label class="form-label">Role</label>
+            <select name="roleFilter" class="form-select">
+                <option value="">All Roles</option>
+                @foreach (var r in AppRoles.All)
+                {
+                    <option value="@r" selected="@(Model.RoleFilter == r)">@r</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <label class="form-label">Account Status</label>
+            <select name="statusFilter" class="form-select">
+                <option value="">All Statuses</option>
+                <option value="active" selected="@(Model.StatusFilter == "active")">Active</option>
+                <option value="inactive" selected="@(Model.StatusFilter == "inactive")">Inactive</option>
+            </select>
+        </div>
+        <div class="col-lg-4 col-md-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="surface-card">
+    @if (!Model.Users.Items.Any())
+    {
+        <partial name="_EmptyState" model='new EmptyStateViewModel {
+            Icon = "bi-people",
+            Title = "No Users Found",
+            Description = "No user accounts match your current search or filter criteria."
+        }' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table-modern">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Role</th>
+                        <th>Account Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model.Users.Items)
+                    {
+                        var roleClass = u.Role switch
+                        {
+                            AppRoles.Admin => "role-admin",
+                            AppRoles.Technician => "role-technician",
+                            _ => "role-employee"
+                        };
+
+                        <tr>
+                            <td><span class="ticket-id-pill">@u.FormattedId</span></td>
+                            <td class="fw-semibold">@u.FullName</td>
+                            <td class="text-muted-custom">@u.Email</td>
+                            <td>@u.Department</td>
+                            <td><span class="badge-role @roleClass">@u.Role</span></td>
+                            <td>
+                                @if (u.IsActive)
+                                {
+                                    <span class="badge-role account-active"><span class="badge-dot" style="background-color:#059669;"></span>Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-role account-inactive"><span class="badge-dot" style="background-color:#DC2626;"></span>Inactive</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        Actions
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border" style="border-color: var(--color-border) !important; border-radius: 10px;">
+                                        <li>
+                                            <a class="dropdown-item py-2" asp-action="Details" asp-route-id="@u.Id">
+                                                <i class="bi bi-eye me-2"></i>View
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item py-2" asp-action="Edit" asp-route-id="@u.Id">
+                                                <i class="bi bi-pencil me-2"></i>Edit
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <button type="button" class="dropdown-item py-2" data-bs-toggle="modal" data-bs-target="#roleModal-@u.FormattedId">
+                                                <i class="bi bi-person-gear me-2"></i>Change Role
+                                            </button>
+                                        </li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        @if (u.IsActive)
+                                        {
+                                            <li>
+                                                <form asp-action="Deactivate" asp-route-id="@u.Id" method="post"
+                                                      data-confirm-title="Deactivate @u.FullName?"
+                                                      data-confirm-text="Deactivating this user will immediately terminate active sessions and block portal login."
+                                                      data-confirm-btn="Deactivate Account"
+                                                      data-confirm-danger="true">
+                                                    <button type="submit" class="dropdown-item py-2 text-danger">
+                                                        <i class="bi bi-person-slash me-2"></i>Deactivate
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        }
+                                        else
+                                        {
+                                            <li>
+                                                <form asp-action="Activate" asp-route-id="@u.Id" method="post"
+                                                      data-confirm-title="Activate @u.FullName?"
+                                                      data-confirm-text="Restore portal sign-in access for this user account."
+                                                      data-confirm-btn="Activate Account"
+                                                      data-confirm-icon="question">
+                                                    <button type="submit" class="dropdown-item py-2 text-success">
+                                                        <i class="bi bi-person-check me-2"></i>Activate
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+
+                                <!-- Change Role Modal -->
+                                <div class="modal fade text-start" id="roleModal-@u.FormattedId" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content border-0 shadow">
+                                            <form asp-action="ChangeRole" asp-route-id="@u.Id" method="post" data-loading-btn="Saving...">
+                                                <div class="modal-header border-bottom">
+                                                    <h5 class="modal-title fw-semibold">Change Role — @u.FullName</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <label class="form-label">Select Role<span class="required-star">*</span></label>
+                                                    <select name="newRole" class="form-select">
+                                                        @foreach (var r in AppRoles.All)
+                                                        {
+                                                            <option value="@r" selected="@(u.Role == r)">@r</option>
+                                                        }
+                                                    </select>
+                                                </div>
+                                                <div class="modal-footer border-top">
+                                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-primary">Save Role</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="surface-card-footer">
+            <partial name="_Pagination" model='new PaginationViewModel {
+                PageNumber = Model.Users.PageNumber,
+                TotalPages = Model.Users.TotalPages,
+                TotalCount = Model.Users.TotalCount,
+                StartItem = Model.Users.StartItem,
+                EndItem = Model.Users.EndItem,
+                ActionName = "Index",
+                RouteValues = new Dictionary<string, string?> {
+                    ["search"] = Model.Search,
+                    ["roleFilter"] = Model.RoleFilter,
+                    ["statusFilter"] = Model.StatusFilter
+                }
+            }' />
+        </div>
+    }
+</div>
+

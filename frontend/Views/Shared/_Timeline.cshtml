@@ -1,0 +1,63 @@
+@model IEnumerable<TicketHistory>
+@if (!Model.Any())
+{
+    <div class="text-center py-4 text-muted-custom">
+        <i class="bi bi-clock-history fs-3 d-block mb-2"></i>
+        No activity recorded yet.
+    </div>
+}
+else
+{
+    <ul class="timeline">
+        @foreach (var item in Model.OrderByDescending(h => h.CreatedAt).ThenByDescending(h => h.Id))
+        {
+            var markerClass = item.ActionType switch
+            {
+                TicketActionTypes.Resolved or TicketActionTypes.Closed => "marker-success",
+                TicketActionTypes.Reopened or TicketActionTypes.Deleted => "marker-danger",
+                TicketActionTypes.PriorityChanged or TicketActionTypes.StatusChanged => "marker-warning",
+                TicketActionTypes.Assigned or TicketActionTypes.Reassigned => "marker-info",
+                _ => ""
+            };
+
+            <li class="timeline-item">
+                <span class="timeline-marker @markerClass"></span>
+                <div class="timeline-card">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                        <span class="fw-semibold" style="color: var(--color-text-primary); font-size: 0.92rem;">
+                            @item.ActionType
+                        </span>
+                        <span class="text-muted-custom" style="font-size: 0.85rem;">
+                            <i class="bi bi-clock me-1"></i>@item.CreatedAt.ToString("MMM dd, yyyy HH:mm") UTC
+                        </span>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(item.PreviousValue) || !string.IsNullOrWhiteSpace(item.NewValue))
+                    {
+                        <div class="mb-1" style="font-size: 0.88rem;">
+                            @if (!string.IsNullOrWhiteSpace(item.PreviousValue))
+                            {
+                                <span class="text-muted-custom">@item.PreviousValue</span>
+                                <i class="bi bi-arrow-right mx-1 text-muted-custom"></i>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(item.NewValue))
+                            {
+                                <span class="fw-semibold" style="color: var(--color-primary);">@item.NewValue</span>
+                            }
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(item.Notes))
+                    {
+                        <p class="mb-1 text-muted-custom" style="font-size: 0.9rem;">@item.Notes</p>
+                    }
+
+                    <div class="text-muted-custom" style="font-size: 0.84rem;">
+                        <i class="bi bi-person-check me-1"></i>By <strong>@(item.ChangedBy?.FullName ?? "System")</strong>
+                    </div>
+                </div>
+            </li>
+        }
+    </ul>
+}
+

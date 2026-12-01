@@ -1,0 +1,105 @@
+@model CreateTicketViewModel
+@{
+    ViewData["Title"] = "Create Support Ticket";
+    var cancelAction = User.IsInRole(AppRoles.Admin) ? "Index" : "MyTickets";
+    ViewData["Breadcrumbs"] = new[]
+    {
+        new BreadcrumbItem(User.IsInRole(AppRoles.Admin) ? "All Tickets" : "My Tickets", Url.Action(cancelAction)),
+        new BreadcrumbItem("Create Support Ticket", IsActive: true)
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Create Support Ticket</h1>
+        <p class="page-subtitle">Provide clear details about your technical issue so our IT team can assist promptly.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="surface-card">
+            <div class="surface-card-header">
+                <h2 class="section-title mb-0">Request Details</h2>
+            </div>
+            <div class="surface-card-body">
+                <form asp-action="Create" method="post" data-loading-btn="Submitting ticket...">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Subject" class="form-label">Ticket Subject<span class="required-star">*</span></label>
+                        <input asp-for="Subject" class="form-control" placeholder="e.g., Unable to connect to corporate VPN from remote laptop" />
+                        <span asp-validation-for="Subject" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="CategoryId" class="form-label">Category<span class="required-star">*</span></label>
+                            <select asp-for="CategoryId" class="form-select">
+                                <option value="">-- Select Category --</option>
+                                @foreach (var cat in Model.Categories)
+                                {
+                                    <option value="@cat.Id">@cat.Name</option>
+                                }
+                            </select>
+                            <span asp-validation-for="CategoryId" class="field-validation-error"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Priority" class="form-label">Priority<span class="required-star">*</span></label>
+                            <select asp-for="Priority" class="form-select">
+                                @foreach (var p in Enum.GetValues<TicketPriority>())
+                                {
+                                    <option value="@p">@p</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Priority" class="field-validation-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Description" class="form-label">Description<span class="required-star">*</span></label>
+                        <textarea asp-for="Description" class="form-control" rows="6" placeholder="Describe what happened, any error messages shown, affected device/software, and steps already attempted..."></textarea>
+                        <span asp-validation-for="Description" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send"></i> Submit Ticket
+                        </button>
+                        <a asp-action="@cancelAction" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="surface-card p-4">
+            <h3 class="mb-3"><i class="bi bi-lightbulb me-2" style="color: var(--color-primary);"></i>Priority Guidelines</h3>
+            <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+                <li>
+                    <partial name="_PriorityBadge" model="TicketPriority.Low" />
+                    <p class="text-muted-custom mt-1 mb-0" style="font-size: 0.88rem;">Minor question, cosmetic issue, or general IT guidance.</p>
+                </li>
+                <li>
+                    <partial name="_PriorityBadge" model="TicketPriority.Medium" />
+                    <p class="text-muted-custom mt-1 mb-0" style="font-size: 0.88rem;">Standard hardware, software, or access request with a workaround.</p>
+                </li>
+                <li>
+                    <partial name="_PriorityBadge" model="TicketPriority.High" />
+                    <p class="text-muted-custom mt-1 mb-0" style="font-size: 0.88rem;">Important business issue impeding your daily productivity.</p>
+                </li>
+                <li>
+                    <partial name="_PriorityBadge" model="TicketPriority.Critical" />
+                    <p class="text-muted-custom mt-1 mb-0" style="font-size: 0.88rem;">System outage, security incident, or team-wide blocker requiring urgent response.</p>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

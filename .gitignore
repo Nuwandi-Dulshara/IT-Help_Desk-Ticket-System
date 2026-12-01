@@ -480,3 +480,17 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# SQLite databases
+*.db
+*.db-shm
+*.db-wal
+
+# Local secrets, credentials, and IDE caches
+appsettings.Local.json
+secrets.json
+*.secrets.json
+.vscode/
+.idea/
+TestResults/
+

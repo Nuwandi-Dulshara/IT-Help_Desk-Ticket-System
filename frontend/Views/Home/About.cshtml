@@ -1,0 +1,113 @@
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "About the System";
+}
+
+<section class="py-5 border-bottom" style="background-color: var(--color-background); border-color: var(--color-border) !important;">
+    <div class="container py-2">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-6">
+                <span class="hero-eyebrow mb-3">
+                    <i class="bi bi-info-circle"></i>
+                    <span>System Overview</span>
+                </span>
+                <h1 class="mb-3" style="font-size: 2.25rem;">Purpose-Built IT Help Desk Management</h1>
+                <p class="text-muted-custom mb-3">
+                    The IT Help Desk Ticket Management System centralizes internal technical support into a single, accountable platform—replacing scattered emails and chat messages with structured tickets, clear ownership, and auditable outcomes.
+                </p>
+                <p class="text-muted-custom mb-0">
+                    Designed with strict role-based security and real-time analytics, the platform ensures faster response times, transparent communication across departments, and preserved institutional knowledge for recurring incidents.
+                </p>
+            </div>
+            <div class="col-lg-6">
+                <img src="~/images/about-illustration.svg" alt="Role Collaboration Workflow" class="img-fluid w-100 rounded-4 shadow-sm" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5" style="background-color: #FFFFFF;">
+    <div class="container py-2">
+        <div class="mb-4">
+            <h2 class="mb-2">Key Benefits of Structured Support</h2>
+            <p class="text-muted-custom">Why organizations rely on a unified ticket lifecycle.</p>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="surface-card h-100 p-4">
+                    <i class="bi bi-lightning-charge-fill fs-3 mb-2 d-inline-block" style="color: var(--color-primary);"></i>
+                    <h3 class="mb-2">Faster Incident Resolution</h3>
+                    <p class="text-muted-custom mb-0">
+                        Immediate categorization and priority tagging ensure critical blockers are escalated and assigned to available technicians right away.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="surface-card h-100 p-4">
+                    <i class="bi bi-eye-fill fs-3 mb-2 d-inline-block" style="color: var(--color-info);"></i>
+                    <h3 class="mb-2">End-to-End Transparency</h3>
+                    <p class="text-muted-custom mb-0">
+                        Every status transition, priority adjustment, assignment, and resolution note is permanently timestamped in the ticket activity timeline.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="surface-card h-100 p-4">
+                    <i class="bi bi-graph-up-arrow fs-3 mb-2 d-inline-block" style="color: var(--color-success);"></i>
+                    <h3 class="mb-2">Data-Driven Operations</h3>
+                    <p class="text-muted-custom mb-0">
+                        Live KPIs and workload charts help IT leaders spot recurring category bottlenecks and balance assignments across technicians.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <h2 class="mb-2">User Roles &amp; Responsibilities</h2>
+            <p class="text-muted-custom">Strict server-side permissions tailor the workspace to each participant.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="surface-card h-100 p-4">
+                    <span class="badge-role role-employee mb-3"><i class="bi bi-person"></i> Employee</span>
+                    <h3 class="mb-3">Support Requesters</h3>
+                    <ul class="text-muted-custom ps-3 mb-0 d-flex flex-column gap-2">
+                        <li>Submit new IT support tickets with priority and category details.</li>
+                        <li>Update permitted details on their own open requests.</li>
+                        <li>Track live assignment progress and read technician resolution notes.</li>
+                        <li>Confirm fixes by closing resolved tickets or reopen with a reason if needed.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="surface-card h-100 p-4">
+                    <span class="badge-role role-technician mb-3"><i class="bi bi-tools"></i> Technician</span>
+                    <h3 class="mb-3">Technical Specialists</h3>
+                    <ul class="text-muted-custom ps-3 mb-0 d-flex flex-column gap-2">
+                        <li>Access a focused queue of assigned support tickets.</li>
+                        <li>Transition tickets to In Progress during active investigation.</li>
+                        <li>Document structured resolution summaries and detailed technical fixes.</li>
+                        <li>Submit internal tickets and review authorized resolution history.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="surface-card h-100 p-4">
+                    <span class="badge-role role-admin mb-3"><i class="bi bi-shield-check"></i> Administrator</span>
+                    <h3 class="mb-3">Service Desk Governance</h3>
+                    <ul class="text-muted-custom ps-3 mb-0 d-flex flex-column gap-2">
+                        <li>Oversee all tickets, categories, priorities, and soft-deletion controls.</li>
+                        <li>Assign and reassign tickets across active technicians with workload visibility.</li>
+                        <li>Manage user accounts, departments, role promotions, and account activation.</li>
+                        <li>Monitor organization-wide analytics and complete resolution history.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+

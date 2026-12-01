@@ -1,0 +1,122 @@
+@model CategoryIndexViewModel
+@{
+    ViewData["Title"] = "Ticket Categories";
+    ViewData["Breadcrumbs"] = new[]
+    {
+        new BreadcrumbItem("Ticket Categories", IsActive: true)
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Ticket Categories</h1>
+        <p class="page-subtitle">Organize IT support requests into standardized service classifications.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Add Category
+    </a>
+</div>
+
+<div class="filter-bar">
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-md-6 col-lg-5">
+            <label class="form-label">Search Categories</label>
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search text-muted-custom"></i></span>
+                <input type="text" name="search" value="@Model.Search" class="form-control border-start-0" placeholder="Search by category name or description..." />
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-3">
+            <label class="form-label">Created Date</label>
+            <input type="date" name="createdDate" value="@(Model.CreatedDate?.ToString("yyyy-MM-dd"))" class="form-control" />
+        </div>
+        <div class="col-md-12 col-lg-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-funnel"></i> Filter
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-counterclockwise"></i> Reset
+            </a>
+        </div>
+    </form>
+</div>
+
+<div class="surface-card">
+    @if (!Model.Categories.Items.Any())
+    {
+        <partial name="_EmptyState" model='new EmptyStateViewModel {
+            Icon = "bi-tags",
+            Title = "No Categories Found",
+            Description = "No ticket categories match your current filter criteria.",
+            ActionText = "Add Category",
+            ActionUrl = Url.Action("Create")
+        }' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table-modern">
+                <thead>
+                    <tr>
+                        <th style="width: 90px;">ID</th>
+                        <th>Category Name</th>
+                        <th>Description</th>
+                        <th style="width: 150px;">Created Date</th>
+                        <th class="text-end" style="width: 190px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Categories.Items)
+                    {
+                        <tr>
+                            <td><span class="ticket-id-pill">@item.FormattedId</span></td>
+                            <td>
+                                <div class="fw-semibold">@item.Name</div>
+                                <span class="text-muted-custom" style="font-size: 0.82rem;">@item.ActiveTicketCount ticket(s)</span>
+                            </td>
+                            <td class="text-muted-custom">
+                                @(string.IsNullOrWhiteSpace(item.Description) ? "No description provided" : item.Description)
+                            </td>
+                            <td class="text-muted-custom">@item.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex align-items-center gap-1">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-secondary btn-sm" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-secondary btn-sm" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                          data-confirm-title="Delete Category?"
+                                          data-confirm-text="Are you sure you want to delete '@item.Name'? Categories linked to existing tickets cannot be removed."
+                                          data-confirm-btn="Delete Category"
+                                          data-confirm-danger="true">
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm text-danger" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="surface-card-footer">
+            <partial name="_Pagination" model='new PaginationViewModel {
+                PageNumber = Model.Categories.PageNumber,
+                TotalPages = Model.Categories.TotalPages,
+                TotalCount = Model.Categories.TotalCount,
+                StartItem = Model.Categories.StartItem,
+                EndItem = Model.Categories.EndItem,
+                ActionName = "Index",
+                RouteValues = new Dictionary<string, string?> {
+                    ["search"] = Model.Search,
+                    ["createdDate"] = Model.CreatedDate?.ToString("yyyy-MM-dd")
+                }
+            }' />
+        </div>
+    }
+</div>
+

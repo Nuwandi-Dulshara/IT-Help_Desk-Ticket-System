@@ -1,0 +1,15 @@
+@model EmptyStateViewModel
+<div class="empty-state">
+    <div class="empty-state-icon">
+        <i class="bi @Model.Icon"></i>
+    </div>
+    <h3 class="mb-2">@Model.Title</h3>
+    <p class="text-muted-custom mx-auto mb-3" style="max-width: 440px;">@Model.Description</p>
+    @if (!string.IsNullOrWhiteSpace(Model.ActionText) && !string.IsNullOrWhiteSpace(Model.ActionUrl))
+    {
+        <a href="@Model.ActionUrl" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> @Model.ActionText
+        </a>
+    }
+</div>
+

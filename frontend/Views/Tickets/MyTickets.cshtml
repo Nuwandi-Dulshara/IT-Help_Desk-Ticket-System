@@ -1,0 +1,158 @@
+@model TicketIndexViewModel
+@{
+    ViewData["Title"] = "My Tickets";
+    ViewData["Breadcrumbs"] = new[]
+    {
+        new BreadcrumbItem("My Tickets", IsActive: true)
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My Tickets</h1>
+        <p class="page-subtitle">Track the progress and resolution status of support tickets you have submitted.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Create Ticket
+    </a>
+</div>
+
+<div class="filter-bar">
+    <form method="get" asp-action="MyTickets" class="row g-3 align-items-end">
+        <div class="col-lg-4 col-md-6">
+            <label class="form-label">Search</label>
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search text-muted-custom"></i></span>
+                <input type="text" name="Search" value="@Model.Filter.Search" class="form-control border-start-0" placeholder="Search by ticket ID or subject..." />
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <label class="form-label">Category</label>
+            <select name="CategoryId" class="form-select">
+                <option value="">All Categories</option>
+                @foreach (var cat in Model.Categories)
+                {
+                    <option value="@cat.Id" selected="@(Model.Filter.CategoryId == cat.Id)">@cat.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <label class="form-label">Priority</label>
+            <select name="Priority" class="form-select">
+                <option value="">All Priorities</option>
+                @foreach (var p in Enum.GetValues<TicketPriority>())
+                {
+                    <option value="@p" selected="@(Model.Filter.Priority == p)">@p</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            <label class="form-label">Status</label>
+            <select name="Status" class="form-select">
+                <option value="">All Statuses</option>
+                @foreach (var s in Enum.GetValues<TicketStatus>())
+                {
+                    <option value="@s" selected="@(Model.Filter.Status == s)">@s.ToDisplayName()</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6 d-flex gap-2">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-funnel"></i> Filter
+            </button>
+            <a asp-action="MyTickets" class="btn btn-outline-secondary" title="Reset">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+        </div>
+    </form>
+</div>
+
+<div class="surface-card">
+    @if (!Model.Tickets.Items.Any())
+    {
+        <partial name="_EmptyState" model='new EmptyStateViewModel {
+            Icon = "bi-ticket-perforated",
+            Title = "No Support Tickets Yet",
+            Description = "You have not submitted any tickets matching the selected filters.",
+            ActionText = "Create Support Ticket",
+            ActionUrl = Url.Action("Create")
+        }' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table-modern">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Subject</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Assigned Technician</th>
+                        <th>Status</th>
+                        <th>Created Date</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ticket in Model.Tickets.Items)
+                    {
+                        <tr>
+                            <td><span class="ticket-id-pill">@ticket.FormattedId</span></td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@ticket.Id" class="fw-semibold text-dark text-decoration-none">
+                                    @ticket.Subject
+                                </a>
+                            </td>
+                            <td>@(ticket.Category?.Name ?? "—")</td>
+                            <td><partial name="_PriorityBadge" model="ticket.Priority" /></td>
+                            <td>
+                                @if (ticket.AssignedTo != null)
+                                {
+                                    <span>@ticket.AssignedTo.FullName</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted-custom fst-italic">Awaiting Assignment</span>
+                                }
+                            </td>
+                            <td><partial name="_StatusBadge" model="ticket.Status" /></td>
+                            <td class="text-muted-custom">@ticket.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex align-items-center gap-1">
+                                    <a asp-action="Details" asp-route-id="@ticket.Id" class="btn btn-outline-secondary btn-sm">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                    @if (ticket.Status == TicketStatus.Open)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@ticket.Id" class="btn btn-outline-secondary btn-sm" title="Edit Open Ticket">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="surface-card-footer">
+            <partial name="_Pagination" model='new PaginationViewModel {
+                PageNumber = Model.Tickets.PageNumber,
+                TotalPages = Model.Tickets.TotalPages,
+                TotalCount = Model.Tickets.TotalCount,
+                StartItem = Model.Tickets.StartItem,
+                EndItem = Model.Tickets.EndItem,
+                ActionName = "MyTickets",
+                RouteValues = new Dictionary<string, string?> {
+                    ["Search"] = Model.Filter.Search,
+                    ["CategoryId"] = Model.Filter.CategoryId?.ToString(),
+                    ["Priority"] = Model.Filter.Priority?.ToString(),
+                    ["Status"] = Model.Filter.Status?.ToString()
+                }
+            }' />
+        </div>
+    }
+</div>
+

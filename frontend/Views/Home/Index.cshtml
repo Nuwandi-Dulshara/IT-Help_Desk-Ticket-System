@@ -1,0 +1,227 @@
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Modern IT Support & Ticket Management";
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
+}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center gy-5">
+            <div class="col-lg-6">
+                <div class="hero-eyebrow">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Enterprise IT Service Desk</span>
+                </div>
+                <h1 class="hero-headline">
+                    Streamline Every IT Request From Submission to Resolution
+                </h1>
+                <p class="hero-subtext">
+                    Empower employees to report technical issues in seconds, give administrators complete triage visibility, and equip technicians with structured workflows and full audit history.
+                </p>
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    @if (isSignedIn)
+                    {
+                        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary btn-lg">
+                            <i class="bi bi-grid-1x2"></i> Open Dashboard
+                        </a>
+                        <a asp-controller="Tickets" asp-action="Create" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-plus-circle"></i> Submit a Ticket
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg">
+                            <i class="bi bi-person-plus"></i> Get Started Free
+                        </a>
+                        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-box-arrow-in-right"></i> Sign In to Portal
+                        </a>
+                    }
+                </div>
+                <div class="d-flex flex-wrap gap-4 mt-4 pt-2 text-muted-custom" style="font-size: 0.9rem;">
+                    <span><i class="bi bi-check-circle-fill me-1" style="color: var(--color-success);"></i> Role-Based Security</span>
+                    <span><i class="bi bi-check-circle-fill me-1" style="color: var(--color-success);"></i> Live Analytics</span>
+                    <span><i class="bi bi-check-circle-fill me-1" style="color: var(--color-success);"></i> Full Resolution Audit</span>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img src="~/images/hero-illustration.svg" alt="IT Help Desk Dashboard Preview" class="img-fluid w-100 rounded-4 shadow-sm" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Application Features Section -->
+<section id="features" class="py-5" style="background-color: #FFFFFF;">
+    <div class="container py-3">
+        <div class="text-center mx-auto mb-5" style="max-width: 640px;">
+            <span class="fw-semibold text-uppercase" style="color: var(--color-primary); font-size: 0.85rem; letter-spacing: 0.06em;">Platform Capabilities</span>
+            <h2 class="mt-2 mb-3" style="font-size: 1.85rem;">Everything Your IT Support Team Needs</h2>
+            <p class="text-muted-custom mb-0">
+                Built around structured ticket governance so no hardware failure, access request, or critical incident ever slips through the cracks.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon-box" style="background-color: #EFF6FF; color: #2563EB;">
+                        <i class="bi bi-ticket-detailed"></i>
+                    </div>
+                    <h3 class="mb-2">Structured Ticket Intake</h3>
+                    <p class="text-muted-custom mb-0">
+                        Categorize incidents across Hardware, Software, Network, Security, Email, and Access with clear priority levels and clean numeric IDs.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon-box" style="background-color: #F0F9FF; color: #0284C7;">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+                    <h3 class="mb-2">Smart Technician Assignment</h3>
+                    <p class="text-muted-custom mb-0">
+                        Administrators assign and reassign tickets to active technicians with contextual notes while preserving every prior assignment record.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon-box" style="background-color: #FFF7ED; color: #EA580C;">
+                        <i class="bi bi-flag"></i>
+                    </div>
+                    <h3 class="mb-2">Priority &amp; Status Governance</h3>
+                    <p class="text-muted-custom mb-0">
+                        Enforce valid lifecycle transitions from Open to Assigned, In Progress, Resolved, Closed, and Reopened with strict backend validation.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon-box" style="background-color: #ECFDF5; color: #059669;">
+                        <i class="bi bi-journal-check"></i>
+                    </div>
+                    <h3 class="mb-2">Permanent Resolution History</h3>
+                    <p class="text-muted-custom mb-0">
+                        Document detailed resolution summaries and technical notes. Previous resolutions remain permanently preserved even if a ticket is reopened.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon-box" style="background-color: #EFF6FF; color: #2563EB;">
+                        <i class="bi bi-bar-chart-line"></i>
+                    </div>
+                    <h3 class="mb-2">Real-Time Analytics</h3>
+                    <p class="text-muted-custom mb-0">
+                        Track live status distributions, priority breakdowns, weekly activity trends, category volume, and technician workloads directly from the database.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon-box" style="background-color: #FEF2F2; color: #DC2626;">
+                        <i class="bi bi-shield-lock"></i>
+                    </div>
+                    <h3 class="mb-2">Role-Based Access Control</h3>
+                    <p class="text-muted-custom mb-0">
+                        Dedicated workspaces and strict server-side authorization for Employees, Technicians, and Administrators with complete activity timelines.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section id="how-it-works" class="py-5 border-top border-bottom" style="background-color: var(--color-background); border-color: var(--color-border) !important;">
+    <div class="container py-3">
+        <div class="text-center mx-auto mb-5" style="max-width: 620px;">
+            <span class="fw-semibold text-uppercase" style="color: var(--color-primary); font-size: 0.85rem; letter-spacing: 0.06em;">Ticket Lifecycle</span>
+            <h2 class="mt-2 mb-3" style="font-size: 1.85rem;">How the Support System Works</h2>
+            <p class="text-muted-custom mb-0">
+                A transparent four-stage workflow keeps employees informed and IT teams focused on fast, verifiable resolutions.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3 class="mb-2">Submit Request</h3>
+                    <p class="text-muted-custom mb-0">
+                        An employee logs an issue with a clear subject, category, description, and urgency level, generating an instant numeric ticket ID.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3 class="mb-2">Triage &amp; Assign</h3>
+                    <p class="text-muted-custom mb-0">
+                        An IT Administrator reviews priority and assigns the ticket to an active specialist technician with triage instructions.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3 class="mb-2">Investigate &amp; Resolve</h3>
+                    <p class="text-muted-custom mb-0">
+                        The assigned technician marks the ticket In Progress, diagnoses the root cause, and records structured resolution notes.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h3 class="mb-2">Confirm &amp; Close</h3>
+                    <p class="text-muted-custom mb-0">
+                        The employee verifies the fix and closes the ticket—or reopens it with a reason if further investigation is needed.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call To Action Section -->
+<section class="py-5" style="background-color: #FFFFFF;">
+    <div class="container py-3">
+        <div class="p-4 p-lg-5 rounded-4 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4" style="background-color: var(--color-sidebar); color: #FFFFFF;">
+            <div>
+                <h2 class="text-white mb-2" style="font-size: 1.65rem;">Ready to streamline your IT support operations?</h2>
+                <p class="mb-0" style="color: #CBD5E1; max-width: 580px;">
+                    Create your employee account in moments or sign in to manage support requests and monitor resolution metrics.
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                @if (isSignedIn)
+                {
+                    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary btn-lg">
+                        <i class="bi bi-grid-1x2"></i> Go to Dashboard
+                    </a>
+                }
+                else
+                {
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg">
+                        <i class="bi bi-person-plus"></i> Create Account
+                    </a>
+                    <a asp-controller="Home" asp-action="About" class="btn btn-outline-light btn-lg">
+                        Learn More
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+

@@ -1,0 +1,106 @@
+@model ChangePasswordViewModel
+@{
+    ViewData["Title"] = "Account Settings";
+    ViewData["Breadcrumbs"] = new[]
+    {
+        new BreadcrumbItem("Account Settings", IsActive: true)
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Account Settings</h1>
+        <p class="page-subtitle">Manage your password security, profile details, and active session.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="surface-card">
+            <div class="surface-card-header">
+                <h2 class="section-title mb-0">Change Password</h2>
+            </div>
+            <div class="surface-card-body">
+                <form asp-action="ChangePassword" method="post" data-loading-btn="Updating password...">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="CurrentPassword" class="form-label">Current Password<span class="required-star">*</span></label>
+                        <input asp-for="CurrentPassword" class="form-control" autocomplete="current-password" />
+                        <span asp-validation-for="CurrentPassword" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="NewPassword" class="form-label">New Password<span class="required-star">*</span></label>
+                        <input asp-for="NewPassword" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="NewPassword" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ConfirmPassword" class="form-label">Confirm New Password<span class="required-star">*</span></label>
+                        <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="ConfirmPassword" class="field-validation-error"></span>
+                    </div>
+
+                    <p class="text-muted-custom mb-4" style="font-size: 0.85rem;">
+                        Use at least 8 characters including uppercase, lowercase, a digit, and a symbol.
+                    </p>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-key"></i> Update Password
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5 d-flex flex-column gap-4">
+        <div class="surface-card">
+            <div class="surface-card-header">
+                <h2 class="section-title mb-0">Account Information</h2>
+            </div>
+            <div class="surface-card-body">
+                <div class="mb-2">
+                    <span class="meta-label d-block">Full Name</span>
+                    <span class="meta-value">@ViewData["UserFullName"]</span>
+                </div>
+                <div class="mb-2">
+                    <span class="meta-label d-block">Email</span>
+                    <span class="meta-value">@ViewData["UserEmail"]</span>
+                </div>
+                <div class="mb-3">
+                    <span class="meta-label d-block">Department</span>
+                    <span class="meta-value">@ViewData["UserDepartment"]</span>
+                </div>
+                <a asp-controller="Profile" asp-action="Index" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-person-lines-fill"></i> Manage Profile Information
+                </a>
+            </div>
+        </div>
+
+        <div class="surface-card">
+            <div class="surface-card-header">
+                <h2 class="section-title mb-0">Session Control</h2>
+            </div>
+            <div class="surface-card-body">
+                <p class="text-muted-custom mb-3" style="font-size: 0.9rem;">
+                    Sign out of your current browser session safely when using a shared workstation.
+                </p>
+                <form asp-area="Identity" asp-page="/Account/Logout" method="post"
+                      data-confirm-title="Sign Out?"
+                      data-confirm-text="You will be signed out of your current IT Help Desk session."
+                      data-confirm-btn="Sign Out"
+                      data-confirm-icon="question">
+                    <button type="submit" class="btn btn-danger w-100">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

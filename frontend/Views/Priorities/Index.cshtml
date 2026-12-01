@@ -1,0 +1,217 @@
+@model PriorityIndexViewModel
+@{
+    ViewData["Title"] = "Priority Management";
+    ViewData["Breadcrumbs"] = new[]
+    {
+        new BreadcrumbItem("Priority Management", IsActive: true)
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Priority Management</h1>
+        <p class="page-subtitle">Review urgency levels and escalate high-impact incidents across active tickets.</p>
+    </div>
+</div>
+
+<!-- Priority Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Low Priority Tickets</div>
+                <div class="kpi-value">@Model.LowCount</div>
+            </div>
+            <div class="kpi-icon" style="background-color: rgba(22, 163, 74, 0.12); color: #16A34A;">
+                <i class="bi bi-arrow-down-circle"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Medium Priority Tickets</div>
+                <div class="kpi-value">@Model.MediumCount</div>
+            </div>
+            <div class="kpi-icon" style="background-color: rgba(202, 138, 4, 0.12); color: #CA8A04;">
+                <i class="bi bi-dash-circle"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">High Priority Tickets</div>
+                <div class="kpi-value">@Model.HighCount</div>
+            </div>
+            <div class="kpi-icon" style="background-color: rgba(234, 88, 12, 0.12); color: #EA580C;">
+                <i class="bi bi-arrow-up-circle"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Critical Priority Tickets</div>
+                <div class="kpi-value">@Model.CriticalCount</div>
+            </div>
+            <div class="kpi-icon" style="background-color: rgba(220, 38, 38, 0.12); color: #DC2626;">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-lg-3 col-md-6">
+            <label class="form-label">Search</label>
+            <input type="text" name="search" value="@Model.Search" class="form-control" placeholder="Ticket ID or subject..." />
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <label class="form-label">Priority</label>
+            <select name="priority" class="form-select">
+                <option value="">All Priorities</option>
+                @foreach (var p in Enum.GetValues<TicketPriority>())
+                {
+                    <option value="@p" selected="@(Model.Priority == p)">@p</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <label class="form-label">Category</label>
+            <select name="categoryId" class="form-select">
+                <option value="">All Categories</option>
+                @foreach (var cat in Model.Categories)
+                {
+                    <option value="@cat.Id" selected="@(Model.CategoryId == cat.Id)">@cat.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            <label class="form-label">Sort Order</label>
+            <select name="sortBy" class="form-select">
+                <option value="priority_desc" selected="@(Model.SortBy == "priority_desc")">Critical to Low</option>
+                <option value="priority_asc" selected="@(Model.SortBy == "priority_asc")">Low to Critical</option>
+                <option value="newest" selected="@(Model.SortBy == "newest")">Newest First</option>
+                <option value="oldest" selected="@(Model.SortBy == "oldest")">Oldest First</option>
+            </select>
+        </div>
+        <div class="col-lg-3 col-md-8 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="surface-card">
+    @if (!Model.Tickets.Items.Any())
+    {
+        <partial name="_EmptyState" model='new EmptyStateViewModel {
+            Icon = "bi-flag",
+            Title = "No Tickets Found",
+            Description = "No active tickets match the selected priority filter."
+        }' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table-modern">
+                <thead>
+                    <tr>
+                        <th>Ticket ID</th>
+                        <th>Subject</th>
+                        <th>Category</th>
+                        <th>Current Priority</th>
+                        <th>Assigned Technician</th>
+                        <th>Status</th>
+                        <th>Created Date</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ticket in Model.Tickets.Items)
+                    {
+                        <tr>
+                            <td><span class="ticket-id-pill">@ticket.FormattedId</span></td>
+                            <td class="fw-semibold">@ticket.Subject</td>
+                            <td>@(ticket.Category?.Name ?? "—")</td>
+                            <td><partial name="_PriorityBadge" model="ticket.Priority" /></td>
+                            <td>@(ticket.AssignedTo?.FullName ?? "Unassigned")</td>
+                            <td><partial name="_StatusBadge" model="ticket.Status" /></td>
+                            <td class="text-muted-custom">@ticket.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex align-items-center gap-1">
+                                    <a asp-controller="Tickets" asp-action="Details" asp-route-id="@ticket.Id" class="btn btn-outline-secondary btn-sm">
+                                        <i class="bi bi-eye"></i> View Ticket
+                                    </a>
+                                    <button type="button"
+                                            class="btn btn-primary btn-sm"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#priorityModal-@ticket.Id">
+                                        <i class="bi bi-flag"></i> Change Priority
+                                    </button>
+                                </div>
+
+                                <!-- Priority Update Modal -->
+                                <div class="modal fade text-start" id="priorityModal-@ticket.Id" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content border-0 shadow">
+                                            <form asp-action="UpdatePriority" method="post" data-loading-btn="Updating...">
+                                                <input type="hidden" name="TicketId" value="@ticket.Id" />
+                                                <input type="hidden" name="ReturnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                                <div class="modal-header border-bottom">
+                                                    <h5 class="modal-title fw-semibold">Change Priority — #@ticket.FormattedId</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p class="text-muted-custom mb-3">@ticket.Subject</p>
+                                                    <div class="mb-3">
+                                                        <label class="form-label">New Priority<span class="required-star">*</span></label>
+                                                        <select name="NewPriority" class="form-select">
+                                                            @foreach (var p in Enum.GetValues<TicketPriority>())
+                                                            {
+                                                                <option value="@p" selected="@(ticket.Priority == p)">@p</option>
+                                                            }
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label class="form-label">Reason / Notes (Optional)</label>
+                                                        <input type="text" name="Notes" class="form-control" placeholder="Reason for escalation or adjustment..." />
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer border-top">
+                                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-primary">Update Priority</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="surface-card-footer">
+            <partial name="_Pagination" model='new PaginationViewModel {
+                PageNumber = Model.Tickets.PageNumber,
+                TotalPages = Model.Tickets.TotalPages,
+                TotalCount = Model.Tickets.TotalCount,
+                StartItem = Model.Tickets.StartItem,
+                EndItem = Model.Tickets.EndItem,
+                ActionName = "Index",
+                RouteValues = new Dictionary<string, string?> {
+                    ["search"] = Model.Search,
+                    ["priority"] = Model.Priority?.ToString(),
+                    ["status"] = Model.Status?.ToString(),
+                    ["categoryId"] = Model.CategoryId?.ToString(),
+                    ["sortBy"] = Model.SortBy
+                }
+            }' />
+        </div>
+    }
+</div>
+

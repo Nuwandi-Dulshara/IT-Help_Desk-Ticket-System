@@ -1,0 +1,16 @@
+@model TicketPriority
+@{
+    var (cssClass, icon, label) = Model switch
+    {
+        TicketPriority.Low => ("priority-low", "bi-arrow-down-short", "Low"),
+        TicketPriority.Medium => ("priority-medium", "bi-dash", "Medium"),
+        TicketPriority.High => ("priority-high", "bi-arrow-up-short", "High"),
+        TicketPriority.Critical => ("priority-critical", "bi-exclamation-triangle-fill", "Critical"),
+        _ => ("priority-medium", "bi-dash", Model.ToString())
+    };
+}
+<span class="badge-priority @cssClass">
+    <i class="bi @icon"></i>
+    @label
+</span>
+

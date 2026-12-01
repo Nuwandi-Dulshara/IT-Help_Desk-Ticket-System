@@ -1,0 +1,18 @@
+@model TicketStatus
+@{
+    var (cssClass, label) = Model switch
+    {
+        TicketStatus.Open => ("status-open", "Open"),
+        TicketStatus.Assigned => ("status-assigned", "Assigned"),
+        TicketStatus.InProgress => ("status-inprogress", "In Progress"),
+        TicketStatus.Resolved => ("status-resolved", "Resolved"),
+        TicketStatus.Closed => ("status-closed", "Closed"),
+        TicketStatus.Reopened => ("status-reopened", "Reopened"),
+        _ => ("status-open", Model.ToString())
+    };
+}
+<span class="badge-status @cssClass">
+    <span class="badge-dot"></span>
+    @label
+</span>
+

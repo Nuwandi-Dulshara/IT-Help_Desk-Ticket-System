@@ -1,0 +1,71 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-card auth-card-wide">
+            <div class="text-center mb-4">
+                <img src="~/images/logo.svg" alt="IT Help Desk" width="44" height="44" class="mb-3" />
+                <h1 class="mb-1" style="font-size: 1.65rem;">Create Employee Account</h1>
+                <p class="text-muted-custom mb-0">Register to submit and track IT support requests</p>
+            </div>
+
+            <form method="post" asp-route-returnUrl="@Model.ReturnUrl" data-loading-btn="Creating account...">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 mb-3" style="font-size: 0.9rem;"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.FullName" class="form-label">Full Name<span class="required-star">*</span></label>
+                    <input asp-for="Input.FullName" class="form-control" placeholder="e.g., Kasun Perera" autocomplete="name" />
+                    <span asp-validation-for="Input.FullName" class="field-validation-error"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Input.Email" class="form-label">Email Address<span class="required-star">*</span></label>
+                        <input asp-for="Input.Email" class="form-control" placeholder="name@company.com" autocomplete="email" />
+                        <span asp-validation-for="Input.Email" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Input.Department" class="form-label">Department<span class="required-star">*</span></label>
+                        <input asp-for="Input.Department" class="form-control" placeholder="e.g., Finance, HR, Engineering" />
+                        <span asp-validation-for="Input.Department" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-2">
+                    <div class="col-md-6">
+                        <label asp-for="Input.Password" class="form-label">Password<span class="required-star">*</span></label>
+                        <input asp-for="Input.Password" class="form-control" placeholder="Min. 8 characters" autocomplete="new-password" />
+                        <span asp-validation-for="Input.Password" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Input.ConfirmPassword" class="form-label">Confirm Password<span class="required-star">*</span></label>
+                        <input asp-for="Input.ConfirmPassword" class="form-control" placeholder="Re-enter password" autocomplete="new-password" />
+                        <span asp-validation-for="Input.ConfirmPassword" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <p class="text-muted-custom mb-4" style="font-size: 0.84rem;">
+                    <i class="bi bi-shield-check me-1"></i>Use 8+ characters including uppercase, lowercase, a number, and a special character.
+                </p>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+                    <i class="bi bi-person-plus"></i> Register Account
+                </button>
+
+                <div class="text-center text-muted-custom" style="font-size: 0.9rem;">
+                    Already have an account?
+                    <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold">Sign In</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

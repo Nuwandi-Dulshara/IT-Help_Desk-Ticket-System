@@ -1,0 +1,54 @@
+@model PaginationViewModel
+@if (Model.TotalCount > 0)
+{
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="text-muted-custom" style="font-size: 0.875rem;">
+            Showing <strong>@Model.StartItem</strong> to <strong>@Model.EndItem</strong> of <strong>@Model.TotalCount</strong> entries
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Table pagination">
+                <ul class="pagination pagination-modern mb-0">
+                    @{
+                        string BuildUrl(int targetPage)
+                        {
+                            var routes = new Dictionary<string, string?>(Model.RouteValues)
+                            {
+                                ["page"] = targetPage.ToString()
+                            };
+                            return Url.Action(Model.ActionName, Model.ControllerName, routes) ?? "#";
+                        }
+
+                        int startPage = Math.Max(1, Model.PageNumber - 2);
+                        int endPage = Math.Min(Model.TotalPages, startPage + 4);
+                        if (endPage - startPage < 4)
+                        {
+                            startPage = Math.Max(1, endPage - 4);
+                        }
+                    }
+
+                    <li class="page-item @(Model.PageNumber <= 1 ? "disabled" : "")">
+                        <a class="page-link" href="@(Model.PageNumber <= 1 ? "#" : BuildUrl(Model.PageNumber - 1))" aria-label="Previous">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+
+                    @for (int p = startPage; p <= endPage; p++)
+                    {
+                        <li class="page-item @(p == Model.PageNumber ? "active" : "")">
+                            <a class="page-link" href="@BuildUrl(p)">@p</a>
+                        </li>
+                    }
+
+                    <li class="page-item @(Model.PageNumber >= Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link" href="@(Model.PageNumber >= Model.TotalPages ? "#" : BuildUrl(Model.PageNumber + 1))" aria-label="Next">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </div>
+}
+
