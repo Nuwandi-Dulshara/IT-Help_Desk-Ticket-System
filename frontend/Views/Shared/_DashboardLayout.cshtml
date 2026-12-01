@@ -1,0 +1,264 @@
+@{
+    var fullName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "User";
+    var userEmail = User.FindFirst(ClaimTypes.Email)?.Value ?? User.Identity?.Name ?? "";
+    var initials = string.Join("", fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(s => char.ToUpperInvariant(s[0])));
+    if (string.IsNullOrEmpty(initials)) initials = "U";
+
+    bool isAdmin = User.IsInRole(AppRoles.Admin);
+    bool isTechnician = User.IsInRole(AppRoles.Technician);
+    string roleLabel = isAdmin ? AppRoles.Admin : isTechnician ? AppRoles.Technician : AppRoles.Employee;
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var breadcrumbs = ViewData["Breadcrumbs"] as IEnumerable<BreadcrumbItem>;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] != null ? $"{ViewData["Title"]} — IT Help Desk" : "Dashboard — IT Help Desk")</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" crossorigin="anonymous" />
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css" rel="stylesheet" crossorigin="anonymous" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <div class="dashboard-shell">
+        <!-- Collapsible Dark Navy Sidebar (#142236) -->
+        <aside class="app-sidebar" aria-label="Primary Navigation">
+            <a class="sidebar-brand" asp-controller="Dashboard" asp-action="Index">
+                <img src="~/images/logo.svg" alt="IT Help Desk" />
+                <span class="sidebar-brand-text">IT Help Desk</span>
+            </a>
+
+            <nav class="sidebar-nav">
+                @if (isAdmin)
+                {
+                    <div class="sidebar-section-label">Administration</div>
+                    <a class="sidebar-link @(currentController == "Dashboard" ? "active" : "")"
+                       asp-controller="Dashboard" asp-action="Index" title="Dashboard">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span class="sidebar-link-text">Dashboard</span>
+                    </a>
+                    <a class="sidebar-link @(currentController == "Tickets" && currentAction != "Create" ? "active" : "")"
+                       asp-controller="Tickets" asp-action="Index" title="All Tickets">
+                        <i class="bi bi-ticket-detailed-fill"></i>
+                        <span class="sidebar-link-text">All Tickets</span>
+                    </a>
+                    <a class="sidebar-link @(currentController == "Tickets" && currentAction == "Create" ? "active" : "")"
+                       asp-controller="Tickets" asp-action="Create" title="Create Ticket">
+                        <i class="bi bi-plus-square-fill"></i>
+                        <span class="sidebar-link-text">Create Ticket</span>
+                    </a>
+                    <a class="sidebar-link @(currentController == "Categories" ? "active" : "")"
+                       asp-controller="Categories" asp-action="Index" title="Ticket Categories">
+                        <i class="bi bi-tags-fill"></i>
+                        <span class="sidebar-link-text">Ticket Categories</span>
+                    </a>
+                    <a class="sidebar-link @(currentController == "Assignments" ? "active" : "")"
+                       asp-controller="Assignments" asp-action="Index" title="Ticket Assignments">
+                        <i class="bi bi-person-check-fill"></i>
+                        <span class="sidebar-link-text">Ticket Assignments</span>
+                    </a>
+                    <a class="sidebar-link @(currentController == "Priorities" ? "active" : "")"
+                       asp-controller="Priorities" asp-action="Index" title="Priority Management">
+                        <i class="bi bi-flag-fill"></i>
+                        <span class="sidebar-link-text">Priority Management</span>
+                    </a>
+                    <a class="sidebar-link @(currentController == "History" ? "active" : "")"
+                       asp-controller="History" asp-action="Index" title="Resolution History">
+                        <i class="bi bi-clock-history"></i>
+                        <span class="sidebar-link-text">Resolution History</span>
+                    </a>
+                    <a class="sidebar-link @(currentController == "Users" ? "active" : "")"
+                       asp-controller="Users" asp-action="Index" title="User Management">
+                        <i class="bi bi-people-fill"></i>
+                        <span class="sidebar-link-text">User Management</span>
+                    </a>
+                    <a class="sidebar-link @(currentController == "Settings" ? "active" : "")"
+                       asp-controller="Settings" asp-action="Index" title="Settings">
+                        <i class="bi bi-gear-fill"></i>
+                        <span class="sidebar-link-text">Settings</span>
+                    </a>
+                }
+                else if (isTechnician)
+                {
+                    <div class="sidebar-section-label">Technician Workspace</div>
+                    <a class="sidebar-link @(currentController == "Dashboard" ? "active" : "")"
+                       asp-controller="Dashboard" asp-action="Index" title="Dashboard">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span class="sidebar-link-text">Dashboard</span>
+                    </a>
+                    <a class="sidebar-link @(currentController == "Assignments" && currentAction == "AssignedTickets" ? "active" : "")"
+                       asp-controller="Assignments" asp-action="AssignedTickets" title="Assigned Tickets">
+                        <i class="bi bi-clipboard2-check-fill"></i>
+                        <span class="sidebar-link-text">Assigned Tickets</span>
+                    </a>
+                    <a class="sidebar-link @(currentController == "Tickets" && currentAction == "MyTickets" ? "active" : "")"
+                       asp-controller="Tickets" asp-action="MyTickets" title="My Tickets">
+                        <i class="bi bi-ticket-perforated-fill"></i>
+                        <span class="sidebar-link-text">My Tickets</span>
+                    </a>
+                    <a class="sidebar-link @(currentController == "Tickets" && currentAction == "Create" ? "active" : "")"
+                       asp-controller="Tickets" asp-action="Create" title="Create Ticket">
+                        <i class="bi bi-plus-square-fill"></i>
+                        <span class="sidebar-link-text">Create Ticket</span>
+                    </a>
+                    <a class="sidebar-link @(currentController == "History" ? "active" : "")"
+                       asp-controller="History" asp-action="Index" title="Resolution History">
+                        <i class="bi bi-clock-history"></i>
+                        <span class="sidebar-link-text">Resolution History</span>
+                    </a>
+                    <a class="sidebar-link @(currentController == "Profile" ? "active" : "")"
+                       asp-controller="Profile" asp-action="Index" title="My Profile">
+                        <i class="bi bi-person-badge-fill"></i>
+                        <span class="sidebar-link-text">My Profile</span>
+                    </a>
+                }
+                else
+                {
+                    <div class="sidebar-section-label">Employee Portal</div>
+                    <a class="sidebar-link @(currentController == "Dashboard" ? "active" : "")"
+                       asp-controller="Dashboard" asp-action="Index" title="Dashboard">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span class="sidebar-link-text">Dashboard</span>
+                    </a>
+                    <a class="sidebar-link @(currentController == "Tickets" && currentAction == "MyTickets" ? "active" : "")"
+                       asp-controller="Tickets" asp-action="MyTickets" title="My Tickets">
+                        <i class="bi bi-ticket-perforated-fill"></i>
+                        <span class="sidebar-link-text">My Tickets</span>
+                    </a>
+                    <a class="sidebar-link @(currentController == "Tickets" && currentAction == "Create" ? "active" : "")"
+                       asp-controller="Tickets" asp-action="Create" title="Create Ticket">
+                        <i class="bi bi-plus-square-fill"></i>
+                        <span class="sidebar-link-text">Create Ticket</span>
+                    </a>
+                    <a class="sidebar-link @(currentController == "History" ? "active" : "")"
+                       asp-controller="History" asp-action="Index" title="Resolution History">
+                        <i class="bi bi-clock-history"></i>
+                        <span class="sidebar-link-text">Resolution History</span>
+                    </a>
+                    <a class="sidebar-link @(currentController == "Profile" ? "active" : "")"
+                       asp-controller="Profile" asp-action="Index" title="My Profile">
+                        <i class="bi bi-person-badge-fill"></i>
+                        <span class="sidebar-link-text">My Profile</span>
+                    </a>
+                }
+            </nav>
+
+            <div class="sidebar-footer">
+                <form asp-area="Identity" asp-page="/Account/Logout" method="post">
+                    <button type="submit" class="sidebar-link text-start w-100" title="Logout">
+                        <i class="bi bi-box-arrow-left"></i>
+                        <span class="sidebar-link-text">Logout</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="dashboard-main">
+            <header class="app-topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" id="sidebarToggleBtn" class="sidebar-toggle-btn" aria-label="Toggle sidebar">
+                        <i class="bi bi-layout-sidebar-inset"></i>
+                    </button>
+
+                    <nav aria-label="Breadcrumb">
+                        <ol class="app-breadcrumb">
+                            <li>
+                                <a asp-controller="Dashboard" asp-action="Index">
+                                    <i class="bi bi-house-door"></i> Dashboard
+                                </a>
+                            </li>
+                            @if (breadcrumbs != null)
+                            {
+                                foreach (var crumb in breadcrumbs)
+                                {
+                                    <li><i class="bi bi-chevron-right" style="font-size: 0.75rem;"></i></li>
+                                    if (crumb.IsActive || string.IsNullOrWhiteSpace(crumb.Url))
+                                    {
+                                        <li class="active" aria-current="page">@crumb.Label</li>
+                                    }
+                                    else
+                                    {
+                                        <li><a href="@crumb.Url">@crumb.Label</a></li>
+                                    }
+                                }
+                            }
+                            else if (currentController != "Dashboard")
+                            {
+                                <li><i class="bi bi-chevron-right" style="font-size: 0.75rem;"></i></li>
+                                <li class="active" aria-current="page">@(ViewData["Title"] ?? currentController)</li>
+                            }
+                        </ol>
+                    </nav>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <a asp-controller="Tickets" asp-action="Create" class="btn btn-primary btn-sm d-none d-sm-inline-flex">
+                        <i class="bi bi-plus-lg"></i> New Ticket
+                    </a>
+
+                    <div class="dropdown">
+                        <button class="user-menu-trigger dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="user-avatar">@initials</span>
+                            <span class="d-none d-md-flex flex-column text-start lh-sm">
+                                <span class="fw-semibold" style="font-size: 0.88rem;">@fullName</span>
+                                <span class="text-muted-custom" style="font-size: 0.78rem;">@roleLabel</span>
+                            </span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border mt-1" style="min-width: 220px; border-color: var(--color-border) !important; border-radius: 10px;">
+                            <li class="px-3 py-2 border-bottom" style="border-color: var(--color-border) !important;">
+                                <div class="fw-semibold" style="font-size: 0.9rem;">@fullName</div>
+                                <div class="text-muted-custom text-truncate" style="font-size: 0.82rem;">@userEmail</div>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2" asp-controller="Profile" asp-action="Index">
+                                    <i class="bi bi-person me-2"></i>My Profile
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2" asp-controller="Settings" asp-action="Index">
+                                    <i class="bi bi-shield-lock me-2"></i>Account Settings
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2" asp-controller="Home" asp-action="Index">
+                                    <i class="bi bi-globe2 me-2"></i>Public Website
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form asp-area="Identity" asp-page="/Account/Logout" method="post">
+                                    <button type="submit" class="dropdown-item py-2 text-danger">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <main class="dashboard-content">
+                <partial name="_Notifications" />
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+

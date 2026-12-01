@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320" fill="none">
+  <rect x="10" y="10" width="540" height="300" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <!-- Employee Node -->
+  <rect x="42" y="92" width="136" height="136" rx="12" fill="#F1F5F9" stroke="#E2E8F0"/>
+  <circle cx="110" cy="136" r="22" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <circle cx="110" cy="130" r="7" fill="#2563EB"/>
+  <path d="M97 149C99.5 143 104 140 110 140C116 140 120.5 143 123 149" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="68" y="174" width="84" height="10" rx="5" fill="#1E293B"/>
+  <rect x="76" y="194" width="68" height="7" rx="3.5" fill="#64748B"/>
+
+  <!-- Arrow 1 -->
+  <path d="M186 160H206" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M201 154L208 160L201 166" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Admin Triage Node -->
+  <rect x="212" y="76" width="136" height="168" rx="12" fill="#142236"/>
+  <circle cx="280" cy="126" r="24" fill="#1E3350" stroke="#0284C7" stroke-width="2"/>
+  <path d="M272 126L277.5 131.5L289 120" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="234" y="168" width="92" height="10" rx="5" fill="#FFFFFF"/>
+  <rect x="244" y="188" width="72" height="7" rx="3.5" fill="#94A3B8"/>
+  <rect x="248" y="208" width="64" height="18" rx="9" fill="#2563EB"/>
+
+  <!-- Arrow 2 -->
+  <path d="M356 160H376" stroke="#059669" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M371 154L378 160L371 166" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Technician Resolution Node -->
+  <rect x="382" y="92" width="136" height="136" rx="12" fill="#F1F5F9" stroke="#E2E8F0"/>
+  <circle cx="450" cy="136" r="22" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <path d="M442 136.5L447.5 142L459 130.5" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="406" y="174" width="88" height="10" rx="5" fill="#1E293B"/>
+  <rect x="416" y="194" width="68" height="7" rx="3.5" fill="#64748B"/>
+</svg>
+

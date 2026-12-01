@@ -1,0 +1,227 @@
+@model TicketIndexViewModel
+@{
+    ViewData["Title"] = "All Tickets";
+    ViewData["Breadcrumbs"] = new[]
+    {
+        new BreadcrumbItem("All Tickets", IsActive: true)
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">All Tickets</h1>
+        <p class="page-subtitle">Monitor, filter, assign, and govern every support request across the organization.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Add Ticket
+    </a>
+</div>
+
+<div class="filter-bar">
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-lg-4 col-md-6">
+            <label class="form-label">Search</label>
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search text-muted-custom"></i></span>
+                <input type="text" name="Search" value="@Model.Filter.Search" class="form-control border-start-0" placeholder="ID, subject, description, or requester..." />
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <label class="form-label">Category</label>
+            <select name="CategoryId" class="form-select">
+                <option value="">All Categories</option>
+                @foreach (var cat in Model.Categories)
+                {
+                    <option value="@cat.Id" selected="@(Model.Filter.CategoryId == cat.Id)">@cat.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <label class="form-label">Priority</label>
+            <select name="Priority" class="form-select">
+                <option value="">All Priorities</option>
+                @foreach (var p in Enum.GetValues<TicketPriority>())
+                {
+                    <option value="@p" selected="@(Model.Filter.Priority == p)">@p</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            <label class="form-label">Status</label>
+            <select name="Status" class="form-select">
+                <option value="">All Statuses</option>
+                @foreach (var s in Enum.GetValues<TicketStatus>())
+                {
+                    <option value="@s" selected="@(Model.Filter.Status == s)">@s.ToDisplayName()</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            <label class="form-label">Technician</label>
+            <select name="TechnicianId" class="form-select">
+                <option value="">All Technicians</option>
+                <option value="unassigned" selected="@(Model.Filter.TechnicianId == "unassigned")">Unassigned</option>
+                @foreach (var tech in Model.Technicians)
+                {
+                    <option value="@tech.Id" selected="@(Model.Filter.TechnicianId == tech.Id)">@tech.FullName</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-3 col-md-4 col-6">
+            <label class="form-label">Created Date</label>
+            <input type="date" name="CreatedDate" value="@(Model.Filter.CreatedDate?.ToString("yyyy-MM-dd"))" class="form-control" />
+        </div>
+        <div class="col-lg-3 col-md-4 col-6">
+            <label class="form-label">Sort By</label>
+            <select name="SortBy" class="form-select">
+                <option value="newest" selected="@(Model.Filter.SortBy == "newest")">Newest First</option>
+                <option value="oldest" selected="@(Model.Filter.SortBy == "oldest")">Oldest First</option>
+                <option value="priority_desc" selected="@(Model.Filter.SortBy == "priority_desc")">Highest Priority</option>
+                <option value="priority_asc" selected="@(Model.Filter.SortBy == "priority_asc")">Lowest Priority</option>
+                <option value="status" selected="@(Model.Filter.SortBy == "status")">Status</option>
+                <option value="updated" selected="@(Model.Filter.SortBy == "updated")">Recently Updated</option>
+            </select>
+        </div>
+        <div class="col-lg-6 col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-funnel"></i> Apply Filters
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-counterclockwise"></i> Reset
+            </a>
+        </div>
+    </form>
+</div>
+
+<div class="surface-card">
+    @if (!Model.Tickets.Items.Any())
+    {
+        <partial name="_EmptyState" model='new EmptyStateViewModel {
+            Icon = "bi-ticket-detailed",
+            Title = "No Support Tickets Found",
+            Description = "No active tickets match your current search or filter criteria.",
+            ActionText = "Create Support Ticket",
+            ActionUrl = Url.Action("Create")
+        }' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table-modern">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Ticket Subject</th>
+                        <th>Category</th>
+                        <th>Created By</th>
+                        <th>Assigned To</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Created Date</th>
+                        <th>Updated Date</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ticket in Model.Tickets.Items)
+                    {
+                        <tr>
+                            <td><span class="ticket-id-pill">@ticket.FormattedId</span></td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@ticket.Id" class="fw-semibold text-dark text-decoration-none">
+                                    @ticket.Subject
+                                </a>
+                            </td>
+                            <td>@(ticket.Category?.Name ?? "—")</td>
+                            <td>@(ticket.CreatedBy?.FullName ?? "—")</td>
+                            <td>
+                                @if (ticket.AssignedTo != null)
+                                {
+                                    <span>@ticket.AssignedTo.FullName</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted-custom fst-italic">Unassigned</span>
+                                }
+                            </td>
+                            <td><partial name="_PriorityBadge" model="ticket.Priority" /></td>
+                            <td><partial name="_StatusBadge" model="ticket.Status" /></td>
+                            <td class="text-muted-custom">@ticket.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            <td class="text-muted-custom">@(ticket.UpdatedAt?.ToString("MMM dd, yyyy") ?? "—")</td>
+                            <td class="text-end">
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        Actions
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border" style="border-color: var(--color-border) !important; border-radius: 10px;">
+                                        <li>
+                                            <a class="dropdown-item py-2" asp-action="Details" asp-route-id="@ticket.Id">
+                                                <i class="bi bi-eye me-2"></i>View Details
+                                            </a>
+                                        </li>
+                                        @if (ticket.Status != TicketStatus.Closed)
+                                        {
+                                            <li>
+                                                <a class="dropdown-item py-2" asp-action="Edit" asp-route-id="@ticket.Id">
+                                                    <i class="bi bi-pencil me-2"></i>Edit Ticket
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item py-2" asp-controller="Assignments" asp-action="Assign" asp-route-id="@ticket.Id">
+                                                    <i class="bi bi-person-check me-2"></i>@(ticket.AssignedToId == null ? "Assign Technician" : "Reassign Technician")
+                                                </a>
+                                            </li>
+                                        }
+                                        <li>
+                                            <a class="dropdown-item py-2" asp-controller="Priorities" asp-action="Index" asp-route-search="@ticket.FormattedId">
+                                                <i class="bi bi-flag me-2"></i>Change Priority
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item py-2" asp-action="Details" asp-route-id="@ticket.Id" asp-fragment="workflow-actions">
+                                                <i class="bi bi-arrow-repeat me-2"></i>Change Status
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li>
+                                            <form asp-action="Delete" asp-route-id="@ticket.Id" method="post"
+                                                  data-confirm-title="Delete Ticket #@ticket.FormattedId?"
+                                                  data-confirm-text="This ticket will be soft-deleted and hidden from active queues while preserving audit history."
+                                                  data-confirm-btn="Delete Ticket"
+                                                  data-confirm-danger="true">
+                                                <button type="submit" class="dropdown-item py-2 text-danger">
+                                                    <i class="bi bi-trash me-2"></i>Delete Ticket
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="surface-card-footer">
+            <partial name="_Pagination" model='new PaginationViewModel {
+                PageNumber = Model.Tickets.PageNumber,
+                TotalPages = Model.Tickets.TotalPages,
+                TotalCount = Model.Tickets.TotalCount,
+                StartItem = Model.Tickets.StartItem,
+                EndItem = Model.Tickets.EndItem,
+                ActionName = "Index",
+                RouteValues = new Dictionary<string, string?> {
+                    ["Search"] = Model.Filter.Search,
+                    ["CategoryId"] = Model.Filter.CategoryId?.ToString(),
+                    ["Priority"] = Model.Filter.Priority?.ToString(),
+                    ["Status"] = Model.Filter.Status?.ToString(),
+                    ["TechnicianId"] = Model.Filter.TechnicianId,
+                    ["CreatedDate"] = Model.Filter.CreatedDate?.ToString("yyyy-MM-dd"),
+                    ["SortBy"] = Model.Filter.SortBy
+                }
+            }' />
+        </div>
+    }
+</div>
+

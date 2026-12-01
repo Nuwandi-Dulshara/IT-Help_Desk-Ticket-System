@@ -1,0 +1,200 @@
+@model ResolutionHistoryIndexViewModel
+@{
+    ViewData["Title"] = "Resolution History";
+    ViewData["Breadcrumbs"] = new[]
+    {
+        new BreadcrumbItem("Resolution History", IsActive: true)
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Resolution History</h1>
+        <p class="page-subtitle">Browse documented technical fixes, resolution summaries, and completed incident records.</p>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Total Resolved Tickets</div>
+                <div class="kpi-value">@Model.TotalResolvedCount</div>
+            </div>
+            <div class="kpi-icon" style="background-color: #ECFDF5; color: #059669;">
+                <i class="bi bi-check2-circle"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Closed Tickets</div>
+                <div class="kpi-value">@Model.ClosedCount</div>
+            </div>
+            <div class="kpi-icon" style="background-color: #F1F5F9; color: #475569;">
+                <i class="bi bi-archive"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Reopened Tickets</div>
+                <div class="kpi-value">@Model.ReopenedCount</div>
+            </div>
+            <div class="kpi-icon" style="background-color: #FEF2F2; color: #DC2626;">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Resolved Today</div>
+                <div class="kpi-value">@Model.ResolvedTodayCount</div>
+            </div>
+            <div class="kpi-icon" style="background-color: #EFF6FF; color: #2563EB;">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="get" asp-action="Index" class="row g-3 align-items-end">
+        <div class="col-lg-3 col-md-6">
+            <label class="form-label">Search</label>
+            <input type="text" name="Search" value="@Model.Filter.Search" class="form-control" placeholder="Ticket ID, subject, or resolution..." />
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <label class="form-label">Category</label>
+            <select name="CategoryId" class="form-select">
+                <option value="">All Categories</option>
+                @foreach (var cat in Model.Categories)
+                {
+                    <option value="@cat.Id" selected="@(Model.Filter.CategoryId == cat.Id)">@cat.Name</option>
+                }
+            </select>
+        </div>
+        @if (Model.ShowTechnicianFilter)
+        {
+            <div class="col-lg-2 col-md-3 col-6">
+                <label class="form-label">Resolved By</label>
+                <select name="ResolvedById" class="form-select">
+                    <option value="">All Resolvers</option>
+                    @foreach (var resUser in Model.Resolvers)
+                    {
+                        <option value="@resUser.Id" selected="@(Model.Filter.ResolvedById == resUser.Id)">@resUser.FullName</option>
+                    }
+                </select>
+            </div>
+        }
+        <div class="col-lg-2 col-md-3 col-6">
+            <label class="form-label">Current Status</label>
+            <select name="Status" class="form-select">
+                <option value="">All Statuses</option>
+                @foreach (var s in Enum.GetValues<TicketStatus>())
+                {
+                    <option value="@s" selected="@(Model.Filter.Status == s)">@s.ToDisplayName()</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <label class="form-label">From Date</label>
+            <input type="date" name="DateFrom" value="@(Model.Filter.DateFrom?.ToString("yyyy-MM-dd"))" class="form-control" />
+        </div>
+        <div class="col-lg-2 col-md-3 col-6">
+            <label class="form-label">To Date</label>
+            <input type="date" name="DateTo" value="@(Model.Filter.DateTo?.ToString("yyyy-MM-dd"))" class="form-control" />
+        </div>
+        <div class="col-lg-3 col-md-6 d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="surface-card">
+    @if (!Model.Resolutions.Items.Any())
+    {
+        <partial name="_EmptyState" model='new EmptyStateViewModel {
+            Icon = "bi-journal-check",
+            Title = "No Resolution Records Found",
+            Description = "Documented resolutions will appear here once support tickets are resolved."
+        }' />
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table-modern">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Ticket ID</th>
+                        <th>Ticket Subject</th>
+                        <th>Category</th>
+                        <th>Resolved By</th>
+                        <th>Resolution Summary</th>
+                        <th>Resolved Date</th>
+                        <th>Current Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Resolutions.Items)
+                    {
+                        <tr>
+                            <td><span class="ticket-id-pill">@item.FormattedId</span></td>
+                            <td><span class="ticket-id-pill">#@(item.Ticket?.FormattedId ?? item.TicketId.ToString("D3"))</span></td>
+                            <td class="fw-semibold">@(item.Ticket?.Subject ?? "—")</td>
+                            <td>@(item.Ticket?.Category?.Name ?? "—")</td>
+                            <td>@(item.ResolvedBy?.FullName ?? "—")</td>
+                            <td class="text-muted-custom" style="max-width: 280px;">
+                                <div class="text-truncate" title="@item.ResolutionSummary">@item.ResolutionSummary</div>
+                            </td>
+                            <td class="text-muted-custom">@item.ResolvedAt.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                @if (item.Ticket != null)
+                                {
+                                    <partial name="_StatusBadge" model="item.Ticket.Status" />
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex align-items-center gap-1">
+                                    <a asp-controller="Tickets" asp-action="Details" asp-route-id="@item.TicketId" class="btn btn-outline-secondary btn-sm">
+                                        <i class="bi bi-ticket-detailed"></i> View Ticket
+                                    </a>
+                                    <a asp-action="ResolutionDetails" asp-route-id="@item.Id" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-journal-text"></i> View Resolution
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="surface-card-footer">
+            <partial name="_Pagination" model='new PaginationViewModel {
+                PageNumber = Model.Resolutions.PageNumber,
+                TotalPages = Model.Resolutions.TotalPages,
+                TotalCount = Model.Resolutions.TotalCount,
+                StartItem = Model.Resolutions.StartItem,
+                EndItem = Model.Resolutions.EndItem,
+                ActionName = "Index",
+                RouteValues = new Dictionary<string, string?> {
+                    ["Search"] = Model.Filter.Search,
+                    ["CategoryId"] = Model.Filter.CategoryId?.ToString(),
+                    ["ResolvedById"] = Model.Filter.ResolvedById,
+                    ["Status"] = Model.Filter.Status?.ToString(),
+                    ["DateFrom"] = Model.Filter.DateFrom?.ToString("yyyy-MM-dd"),
+                    ["DateTo"] = Model.Filter.DateTo?.ToString("yyyy-MM-dd")
+                }
+            }' />
+        </div>
+    }
+</div>
+

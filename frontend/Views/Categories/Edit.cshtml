@@ -1,0 +1,56 @@
+@model CategoryFormViewModel
+@{
+    ViewData["Title"] = "Update Ticket Category";
+    ViewData["Breadcrumbs"] = new[]
+    {
+        new BreadcrumbItem("Ticket Categories", Url.Action("Index")),
+        new BreadcrumbItem("Update Ticket Category", IsActive: true)
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Update Ticket Category</h1>
+        <p class="page-subtitle">Modify category #@Model.Id.ToString("D3") name or description.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="surface-card">
+            <div class="surface-card-header">
+                <h2 class="section-title mb-0">Category Information</h2>
+            </div>
+            <div class="surface-card-body">
+                <form asp-action="Edit" asp-route-id="@Model.Id" method="post" data-loading-btn="Updating category...">
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label">Category Name<span class="required-star">*</span></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Description" class="form-label">Description</label>
+                        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="Description" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check2-circle"></i> Update Category
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

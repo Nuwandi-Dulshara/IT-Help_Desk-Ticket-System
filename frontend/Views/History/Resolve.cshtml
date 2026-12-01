@@ -1,0 +1,88 @@
+@model ResolveTicketViewModel
+@{
+    var t = Model.Ticket;
+    ViewData["Title"] = "Resolve Ticket";
+    ViewData["Breadcrumbs"] = new[]
+    {
+        new BreadcrumbItem("Resolution History", Url.Action("Index")),
+        new BreadcrumbItem($"Resolve Ticket #{Model.TicketId:D3}", IsActive: true)
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Resolve Ticket #@Model.TicketId.ToString("D3")</h1>
+        <p class="page-subtitle">Document the root cause and technical fix before marking this ticket as Resolved.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="surface-card">
+            <div class="surface-card-header">
+                <h2 class="section-title mb-0">Resolution Documentation</h2>
+            </div>
+            <div class="surface-card-body">
+                <form asp-action="Resolve" method="post" data-loading-btn="Resolving ticket...">
+                    <input type="hidden" asp-for="TicketId" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="ResolutionSummary" class="form-label">Resolution Summary<span class="required-star">*</span></label>
+                        <input asp-for="ResolutionSummary" class="form-control" placeholder="e.g., Reconfigured VPN split-tunnel certificate and verified authentication" />
+                        <span asp-validation-for="ResolutionSummary" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="ResolutionNotes" class="form-label">Resolution Notes<span class="required-star">*</span></label>
+                        <textarea asp-for="ResolutionNotes" class="form-control" rows="6" placeholder="Provide detailed technical steps performed, root cause findings, and any follow-up guidance for the requester..."></textarea>
+                        <span asp-validation-for="ResolutionNotes" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check2-circle"></i> Resolve Ticket
+                        </button>
+                        <a asp-controller="Tickets" asp-action="Details" asp-route-id="@Model.TicketId" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @if (t != null)
+    {
+        <div class="col-lg-5">
+            <div class="surface-card">
+                <div class="surface-card-header">
+                    <h2 class="section-title mb-0">Ticket Context</h2>
+                </div>
+                <div class="surface-card-body">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="ticket-id-pill">#@t.FormattedId</span>
+                        <partial name="_StatusBadge" model="t.Status" />
+                        <partial name="_PriorityBadge" model="t.Priority" />
+                    </div>
+                    <h3 class="mb-2">@t.Subject</h3>
+                    <p class="text-muted-custom mb-3" style="white-space: pre-wrap;">@t.Description</p>
+                    <hr style="border-color: var(--color-border);" />
+                    <div class="row g-2" style="font-size: 0.9rem;">
+                        <div class="col-6">
+                            <span class="text-muted-custom d-block">Category</span>
+                            <strong>@(t.Category?.Name ?? "—")</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted-custom d-block">Requester</span>
+                            <strong>@(t.CreatedBy?.FullName ?? "—")</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

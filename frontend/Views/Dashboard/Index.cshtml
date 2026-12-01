@@ -1,0 +1,346 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var chartJson = System.Text.Json.JsonSerializer.Serialize(new
+    {
+        statusLabels = Model.Charts.StatusLabels,
+        statusCounts = Model.Charts.StatusCounts,
+        priorityLabels = Model.Charts.PriorityLabels,
+        priorityCounts = Model.Charts.PriorityCounts,
+        weeklyLabels = Model.Charts.WeeklyLabels,
+        weeklyCreated = Model.Charts.WeeklyCreated,
+        weeklyResolved = Model.Charts.WeeklyResolved,
+        categoryLabels = Model.Charts.CategoryLabels,
+        categoryCounts = Model.Charts.CategoryCounts,
+        technicianNames = Model.Charts.TechnicianNames,
+        technicianActiveCounts = Model.Charts.TechnicianActiveCounts,
+        technicianResolvedCounts = Model.Charts.TechnicianResolvedCounts
+    });
+}
+
+<!-- Page Header & Quick Action Buttons -->
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Welcome back, @Model.UserFullName</h1>
+        <p class="page-subtitle">
+            @if (Model.IsAdmin)
+            {
+                <span>Organization-wide IT service desk overview, live ticket metrics, and workload analytics.</span>
+            }
+            else if (Model.IsTechnician)
+            {
+                <span>Your assigned ticket queue, resolution metrics, and recent support activity.</span>
+            }
+            else
+            {
+                <span>Overview of your submitted IT support requests and live resolution status.</span>
+            }
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Tickets" asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Create Ticket
+        </a>
+        @if (Model.IsAdmin)
+        {
+            <a asp-controller="Assignments" asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-person-check"></i> Assign Tickets
+            </a>
+            <a asp-controller="Users" asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-people"></i> Manage Users
+            </a>
+        }
+        else if (Model.IsTechnician)
+        {
+            <a asp-controller="Assignments" asp-action="AssignedTickets" class="btn btn-outline-secondary">
+                <i class="bi bi-clipboard2-check"></i> Assigned Queue
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Tickets" asp-action="MyTickets" class="btn btn-outline-secondary">
+                <i class="bi bi-ticket-perforated"></i> My Tickets
+            </a>
+        }
+    </div>
+</div>
+
+<!-- 9 Required Summary KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Total Tickets</div>
+                <div class="kpi-value">@Model.TotalTickets</div>
+            </div>
+            <div class="kpi-icon" style="background-color: #EFF6FF; color: #2563EB;">
+                <i class="bi bi-layers"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Open Tickets</div>
+                <div class="kpi-value">@Model.OpenTickets</div>
+            </div>
+            <div class="kpi-icon" style="background-color: rgba(37,99,235,0.12); color: #2563EB;">
+                <i class="bi bi-envelope-open"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Assigned</div>
+                <div class="kpi-value">@Model.AssignedTickets</div>
+            </div>
+            <div class="kpi-icon" style="background-color: rgba(124,58,237,0.12); color: #7C3AED;">
+                <i class="bi bi-person-check"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">In Progress</div>
+                <div class="kpi-value">@Model.InProgressTickets</div>
+            </div>
+            <div class="kpi-icon" style="background-color: #FFF7ED; color: #EA580C;">
+                <i class="bi bi-gear-wide-connected"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Resolved</div>
+                <div class="kpi-value">@Model.ResolvedTickets</div>
+            </div>
+            <div class="kpi-icon" style="background-color: #ECFDF5; color: #059669;">
+                <i class="bi bi-check2-circle"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Closed Tickets</div>
+                <div class="kpi-value">@Model.ClosedTickets</div>
+            </div>
+            <div class="kpi-icon" style="background-color: #F1F5F9; color: #64748B;">
+                <i class="bi bi-archive"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Reopened Tickets</div>
+                <div class="kpi-value">@Model.ReopenedTickets</div>
+            </div>
+            <div class="kpi-icon" style="background-color: #FEF2F2; color: #DC2626;">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">High Priority</div>
+                <div class="kpi-value">@Model.HighPriorityTickets</div>
+            </div>
+            <div class="kpi-icon" style="background-color: #FFF7ED; color: #EA580C;">
+                <i class="bi bi-flag"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+            <div>
+                <div class="kpi-label">Critical Tickets</div>
+                <div class="kpi-value">@Model.CriticalTickets</div>
+            </div>
+            <div class="kpi-icon" style="background-color: #FEF2F2; color: #DC2626;">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Interactive Chart.js Analytics Row 1 -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="surface-card h-100">
+            <div class="surface-card-header">
+                <h2 class="section-title mb-0">Ticket Status Distribution</h2>
+            </div>
+            <div class="surface-card-body">
+                <div class="chart-box">
+                    <canvas id="statusDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="surface-card h-100">
+            <div class="surface-card-header">
+                <h2 class="section-title mb-0">Ticket Priority Distribution</h2>
+            </div>
+            <div class="surface-card-body">
+                <div class="chart-box">
+                    <canvas id="priorityDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="surface-card h-100">
+            <div class="surface-card-header">
+                <h2 class="section-title mb-0">Weekly Ticket Activity</h2>
+            </div>
+            <div class="surface-card-body">
+                <div class="chart-box">
+                    <canvas id="weeklyActivityChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Interactive Chart.js Analytics Row 2 -->
+<div class="row g-4 mb-4">
+    <div class="@(Model.IsAdmin ? "col-lg-6" : "col-12")">
+        <div class="surface-card h-100">
+            <div class="surface-card-header">
+                <h2 class="section-title mb-0">Tickets by Category</h2>
+            </div>
+            <div class="surface-card-body">
+                <div class="chart-box">
+                    <canvas id="categoryDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.IsAdmin)
+    {
+        <div class="col-lg-6">
+            <div class="surface-card h-100">
+                <div class="surface-card-header">
+                    <h2 class="section-title mb-0">Technician Workload</h2>
+                </div>
+                <div class="surface-card-body">
+                    @if (Model.Charts.TechnicianNames != null && Model.Charts.TechnicianNames.Length > 0)
+                    {
+                        <div class="chart-box">
+                            <canvas id="technicianWorkloadChart"></canvas>
+                        </div>
+                    }
+                    else
+                    {
+                        <partial name="_EmptyState" model='new EmptyStateViewModel {
+                            Icon = "bi-people",
+                            Title = "No Active Technicians",
+                            Description = "Assign the Technician role to active staff members to monitor workload distribution."
+                        }' />
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Recent Tickets & Activity Timeline -->
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="surface-card h-100">
+            <div class="surface-card-header">
+                <h2 class="section-title mb-0">Recent Tickets</h2>
+                <a asp-controller="Tickets" asp-action="@(Model.IsAdmin ? "Index" : "MyTickets")" class="btn btn-outline-secondary btn-sm">
+                    View All <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            @if (!Model.RecentTickets.Any())
+            {
+                <partial name="_EmptyState" model='new EmptyStateViewModel {
+                    Icon = "bi-ticket-detailed",
+                    Title = "No Tickets Recorded Yet",
+                    Description = "Submit a new support ticket to begin tracking incidents and resolutions.",
+                    ActionText = "Create Support Ticket",
+                    ActionUrl = Url.Action("Create", "Tickets")
+                }' />
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Subject</th>
+                                <th>Category</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Assigned Technician</th>
+                                <th>Created Date</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ticket in Model.RecentTickets)
+                            {
+                                <tr>
+                                    <td><span class="ticket-id-pill">@ticket.FormattedId</span></td>
+                                    <td>
+                                        <a asp-controller="Tickets" asp-action="Details" asp-route-id="@ticket.Id" class="fw-semibold text-dark text-decoration-none">
+                                            @ticket.Subject
+                                        </a>
+                                    </td>
+                                    <td>@(ticket.Category?.Name ?? "—")</td>
+                                    <td><partial name="_PriorityBadge" model="ticket.Priority" /></td>
+                                    <td><partial name="_StatusBadge" model="ticket.Status" /></td>
+                                    <td>@(ticket.AssignedTo?.FullName ?? "Unassigned")</td>
+                                    <td class="text-muted-custom">@ticket.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                    <td class="text-end">
+                                        <a asp-controller="Tickets" asp-action="Details" asp-route-id="@ticket.Id" class="btn btn-outline-secondary btn-sm">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="surface-card h-100">
+            <div class="surface-card-header">
+                <h2 class="section-title mb-0">Ticket Activity Timeline</h2>
+            </div>
+            <div class="surface-card-body">
+                <partial name="_Timeline" model="Model.RecentActivity" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/dashboard-charts.js" asp-append-version="true"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            window.initHelpDeskCharts(@Html.Raw(chartJson));
+        });
+    </script>
+}
+

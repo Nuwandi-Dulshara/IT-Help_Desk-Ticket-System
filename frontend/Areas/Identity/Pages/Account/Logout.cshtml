@@ -1,0 +1,20 @@
+@page
+@model LogoutModel
+@{
+    ViewData["Title"] = "Sign Out";
+}
+
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-card text-center">
+            <h1 class="mb-2" style="font-size: 1.5rem;">Sign Out</h1>
+            <p class="text-muted-custom mb-4">Confirm below to end your current session.</p>
+            <form method="post">
+                <button type="submit" class="btn btn-danger px-4">
+                    <i class="bi bi-box-arrow-right"></i> Sign Out
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+

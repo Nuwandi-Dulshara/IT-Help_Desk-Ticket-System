@@ -1,0 +1,60 @@
+@{
+    var successMsg = TempData["SuccessMessage"] as string;
+    var errorMsg = TempData["ErrorMessage"] as string;
+    var infoMsg = TempData["InfoMessage"] as string;
+}
+
+@if (!string.IsNullOrWhiteSpace(successMsg))
+{
+    <div class="alert alert-success d-flex align-items-center justify-content-between border-0 shadow-sm mb-3" style="background-color: #ECFDF5; color: #065F46; border-left: 4px solid #059669 !important;" role="alert">
+        <div><i class="bi bi-check-circle-fill me-2" style="color: #059669;"></i>@successMsg</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(successMsg)),
+                    showConfirmButton: false,
+                    timer: 3600,
+                    timerProgressBar: true
+                });
+            }
+        });
+    </script>
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMsg))
+{
+    <div class="alert alert-danger d-flex align-items-center justify-content-between border-0 shadow-sm mb-3" style="background-color: #FEF2F2; color: #991B1B; border-left: 4px solid #DC2626 !important;" role="alert">
+        <div><i class="bi bi-exclamation-octagon-fill me-2" style="color: #DC2626;"></i>@errorMsg</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'error',
+                    title: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(errorMsg)),
+                    showConfirmButton: false,
+                    timer: 4500,
+                    timerProgressBar: true
+                });
+            }
+        });
+    </script>
+}
+
+@if (!string.IsNullOrWhiteSpace(infoMsg))
+{
+    <div class="alert alert-info d-flex align-items-center justify-content-between border-0 shadow-sm mb-3" style="background-color: #F0F9FF; color: #075985; border-left: 4px solid #0284C7 !important;" role="alert">
+        <div><i class="bi bi-info-circle-fill me-2" style="color: #0284C7;"></i>@infoMsg</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+

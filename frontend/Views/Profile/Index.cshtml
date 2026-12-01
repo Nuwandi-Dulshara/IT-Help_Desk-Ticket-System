@@ -1,0 +1,88 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "My Profile";
+    ViewData["Breadcrumbs"] = new[]
+    {
+        new BreadcrumbItem("My Profile", IsActive: true)
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My Profile</h1>
+        <p class="page-subtitle">View and update your personal contact and department details.</p>
+    </div>
+    <a asp-controller="Settings" asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-shield-lock"></i> Account Settings
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="surface-card">
+            <div class="surface-card-header">
+                <h2 class="section-title mb-0">Personal Information</h2>
+            </div>
+            <div class="surface-card-body">
+                <form asp-action="Index" method="post" data-loading-btn="Updating profile...">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label">Full Name<span class="required-star">*</span></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">Email Address<span class="required-star">*</span></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Department" class="form-label">Department<span class="required-star">*</span></label>
+                        <input asp-for="Department" class="form-control" />
+                        <span asp-validation-for="Department" class="field-validation-error"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check2-circle"></i> Update Profile
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="surface-card">
+            <div class="surface-card-header">
+                <h2 class="section-title mb-0">Role &amp; Membership</h2>
+            </div>
+            <div class="surface-card-body">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="meta-label">Account ID</div>
+                        <div class="meta-value">#@Model.FormattedId</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="meta-label">Assigned Role</div>
+                        <div class="meta-value">@Model.Role</div>
+                    </div>
+                    <div class="col-12">
+                        <div class="meta-label">Member Since</div>
+                        <div class="meta-value">@Model.CreatedAt.ToString("MMMM dd, yyyy")</div>
+                    </div>
+                </div>
+                <hr style="border-color: var(--color-border);" />
+                <p class="text-muted-custom mb-0" style="font-size: 0.88rem;">
+                    <i class="bi bi-info-circle me-1"></i>Role permissions are managed centrally by IT Administrators.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

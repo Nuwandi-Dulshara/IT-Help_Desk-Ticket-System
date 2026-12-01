@@ -1,0 +1,28 @@
+@page
+@model AccessDeniedModel
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-card text-center">
+            <div class="empty-state-icon mx-auto mb-3" style="background-color: #FEF2F2; color: #DC2626; border-color: #FECACA;">
+                <i class="bi bi-shield-exclamation"></i>
+            </div>
+            <h1 class="mb-2" style="font-size: 1.65rem;">Access Restricted</h1>
+            <p class="text-muted-custom mb-4">
+                Your current role does not have permission to view or perform this action. If you require elevated access, please contact an IT Administrator.
+            </p>
+            <div class="d-flex justify-content-center gap-2">
+                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">
+                    <i class="bi bi-grid-1x2"></i> Back to Dashboard
+                </a>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-house"></i> Public Home
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+

@@ -1,0 +1,81 @@
+@model EditTicketViewModel
+@{
+    ViewData["Title"] = "Update Ticket";
+    ViewData["Breadcrumbs"] = new[]
+    {
+        new BreadcrumbItem(User.IsInRole(AppRoles.Admin) ? "All Tickets" : "My Tickets", Url.Action(User.IsInRole(AppRoles.Admin) ? "Index" : "MyTickets")),
+        new BreadcrumbItem($"Ticket #{Model.Id:D3}", Url.Action("Details", new { id = Model.Id })),
+        new BreadcrumbItem("Update Ticket", IsActive: true)
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Update Ticket #@Model.Id.ToString("D3")</h1>
+        <p class="page-subtitle">Modify ticket details. All changes are recorded in the activity timeline.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="surface-card">
+            <div class="surface-card-header">
+                <h2 class="section-title mb-0">Ticket Information</h2>
+            </div>
+            <div class="surface-card-body">
+                <form asp-action="Edit" asp-route-id="@Model.Id" method="post" data-loading-btn="Updating ticket...">
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Subject" class="form-label">Ticket Subject<span class="required-star">*</span></label>
+                        <input asp-for="Subject" class="form-control" />
+                        <span asp-validation-for="Subject" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="CategoryId" class="form-label">Category<span class="required-star">*</span></label>
+                            <select asp-for="CategoryId" class="form-select">
+                                @foreach (var cat in Model.Categories)
+                                {
+                                    <option value="@cat.Id">@cat.Name</option>
+                                }
+                            </select>
+                            <span asp-validation-for="CategoryId" class="field-validation-error"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Priority" class="form-label">Priority<span class="required-star">*</span></label>
+                            <select asp-for="Priority" class="form-select">
+                                @foreach (var p in Enum.GetValues<TicketPriority>())
+                                {
+                                    <option value="@p">@p</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Priority" class="field-validation-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Description" class="form-label">Description<span class="required-star">*</span></label>
+                        <textarea asp-for="Description" class="form-control" rows="6"></textarea>
+                        <span asp-validation-for="Description" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check2-circle"></i> Update Ticket
+                        </button>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 440" fill="none">
+  <!-- Subtle card backdrop -->
+  <rect x="24" y="20" width="572" height="400" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <!-- Top Window Bar -->
+  <rect x="24" y="20" width="572" height="46" rx="16" fill="#142236"/>
+  <rect x="24" y="50" width="572" height="16" fill="#142236"/>
+  <circle cx="50" cy="43" r="5.5" fill="#DC2626"/>
+  <circle cx="68" cy="43" r="5.5" fill="#EA580C"/>
+  <circle cx="86" cy="43" r="5.5" fill="#059669"/>
+  <rect x="120" y="36" width="180" height="14" rx="7" fill="#1E3350"/>
+
+  <!-- Mini Sidebar -->
+  <rect x="25" y="66" width="118" height="353" fill="#142236"/>
+  <rect x="41" y="88" width="86" height="26" rx="6" fill="#2563EB"/>
+  <rect x="51" y="98" width="52" height="6" rx="3" fill="#FFFFFF"/>
+  <rect x="41" y="126" width="76" height="8" rx="4" fill="#475569"/>
+  <rect x="41" y="150" width="82" height="8" rx="4" fill="#475569"/>
+  <rect x="41" y="174" width="68" height="8" rx="4" fill="#475569"/>
+  <rect x="41" y="198" width="78" height="8" rx="4" fill="#475569"/>
+  <rect x="41" y="222" width="64" height="8" rx="4" fill="#475569"/>
+
+  <!-- Main Workspace Bg -->
+  <rect x="143" y="66" width="452" height="353" fill="#F1F5F9"/>
+
+  <!-- KPI Cards Row -->
+  <rect x="163" y="86" width="130" height="74" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <rect x="177" y="100" width="46" height="8" rx="4" fill="#64748B"/>
+  <rect x="177" y="120" width="38" height="20" rx="4" fill="#1E293B"/>
+  <circle cx="271" cy="112" r="13" fill="#EFF6FF"/>
+  <path d="M266 112H276M271 107V117" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
+
+  <rect x="304" y="86" width="130" height="74" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <rect x="318" y="100" width="54" height="8" rx="4" fill="#64748B"/>
+  <rect x="318" y="120" width="34" height="20" rx="4" fill="#EA580C"/>
+  <circle cx="412" cy="112" r="13" fill="#FFF7ED"/>
+  <circle cx="412" cy="112" r="5" stroke="#EA580C" stroke-width="2"/>
+
+  <rect x="445" y="86" width="130" height="74" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <rect x="459" y="100" width="50" height="8" rx="4" fill="#64748B"/>
+  <rect x="459" y="120" width="42" height="20" rx="4" fill="#059669"/>
+  <circle cx="553" cy="112" r="13" fill="#ECFDF5"/>
+  <path d="M548 112.5L551.5 116L558.5 109" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Ticket Queue Card -->
+  <rect x="163" y="176" width="268" height="222" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <rect x="181" y="194" width="110" height="10" rx="5" fill="#1E293B"/>
+  <rect x="365" y="190" width="48" height="18" rx="9" fill="#EFF6FF"/>
+  <rect x="375" y="196" width="28" height="6" rx="3" fill="#2563EB"/>
+
+  <!-- Ticket Row 1 -->
+  <line x1="163" y1="222" x2="431" y2="222" stroke="#E2E8F0"/>
+  <rect x="181" y="236" width="28" height="14" rx="4" fill="#F1F5F9"/>
+  <rect x="218" y="238" width="116" height="9" rx="4.5" fill="#1E293B"/>
+  <rect x="356" y="234" width="58" height="18" rx="9" fill="#ECFDF5"/>
+  <rect x="368" y="240" width="34" height="6" rx="3" fill="#059669"/>
+
+  <!-- Ticket Row 2 -->
+  <line x1="163" y1="268" x2="431" y2="268" stroke="#E2E8F0"/>
+  <rect x="181" y="282" width="28" height="14" rx="4" fill="#F1F5F9"/>
+  <rect x="218" y="284" width="104" height="9" rx="4.5" fill="#1E293B"/>
+  <rect x="356" y="280" width="58" height="18" rx="9" fill="#FFF7ED"/>
+  <rect x="368" y="286" width="34" height="6" rx="3" fill="#EA580C"/>
+
+  <!-- Ticket Row 3 -->
+  <line x1="163" y1="314" x2="431" y2="314" stroke="#E2E8F0"/>
+  <rect x="181" y="328" width="28" height="14" rx="4" fill="#F1F5F9"/>
+  <rect x="218" y="330" width="124" height="9" rx="4.5" fill="#1E293B"/>
+  <rect x="356" y="326" width="58" height="18" rx="9" fill="#EFF6FF"/>
+  <rect x="368" y="332" width="34" height="6" rx="3" fill="#2563EB"/>
+
+  <!-- Ticket Row 4 -->
+  <line x1="163" y1="360" x2="431" y2="360" stroke="#E2E8F0"/>
+  <rect x="181" y="372" width="28" height="14" rx="4" fill="#F1F5F9"/>
+  <rect x="218" y="374" width="94" height="9" rx="4.5" fill="#1E293B"/>
+  <rect x="356" y="370" width="58" height="18" rx="9" fill="#FEF2F2"/>
+  <rect x="368" y="376" width="34" height="6" rx="3" fill="#DC2626"/>
+
+  <!-- Analytics / Timeline Side Card -->
+  <rect x="445" y="176" width="130" height="222" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <rect x="461" y="194" width="84" height="10" rx="5" fill="#1E293B"/>
+  <!-- Donut Chart Graphic -->
+  <circle cx="510" cy="264" r="36" stroke="#E2E8F0" stroke-width="12"/>
+  <path d="M510 228 A36 36 0 1 1 477 279" stroke="#2563EB" stroke-width="12" stroke-linecap="round"/>
+  <path d="M477 279 A36 36 0 0 1 510 228" stroke="#059669" stroke-width="12" stroke-linecap="round"/>
+  <!-- Legend -->
+  <circle cx="468" cy="330" r="4" fill="#2563EB"/>
+  <rect x="480" y="327" width="66" height="6" rx="3" fill="#64748B"/>
+  <circle cx="468" cy="350" r="4" fill="#059669"/>
+  <rect x="480" y="347" width="58" height="6" rx="3" fill="#64748B"/>
+  <circle cx="468" cy="370" r="4" fill="#EA580C"/>
+  <rect x="480" y="367" width="62" height="6" rx="3" fill="#64748B"/>
+</svg>
+
